@@ -533,7 +533,7 @@ function levels(kind){
    Extruded: front and back faces plus side walls along the outline. */
 function srcRGB(i){const ic=ICONS[i];return ic.srcData||(ic.srcData=ic.src.getContext('2d').getImageData(0,0,256,256).data)}
 function sample3D(i,R0){
-  const R=Math.min(R0,88),ic=ICONS[i],tone=ic.up&&S.uread==='tone',dn=S.dens,key=['V',i,R,dn,S.dspread,S.d3shape,S.d3depth,S.d3bev,S.d3bevR,S.d3tap,S.d3faces,S.d3wall,S.d3col,ic.up?S.uread:''].join(':');if(cache.has(key))return cache.get(key);
+  const R=Math.min(R0,128),ic=ICONS[i],tone=ic.up&&S.uread==='tone',dn=S.dens,key=['V',i,R,dn,S.dspread,S.d3shape,S.d3depth,S.d3bev,S.d3bevR,S.d3tap,S.d3faces,S.d3wall,S.d3col,FILL3()>=.99,ic.up?S.uread:''].join(':');if(cache.has(key))return cache.get(key);
   const fit=dn!=='off'?.74:FIT,cov=coverOf(i,R,fit),m=new Uint8Array(R*R);for(let k=0;k<m.length;k++)m[k]=cov[k]>=(tone?.06:.42)?1:0;
   const din=distTo(m,R,1);let dmax=1;for(let k=0;k<din.length;k++)if(m[k]&&din[k]>dmax)dmax=din[k];
   // solid = every column (x,y) inside the icon filled from -H to +H; H from distance to the outline
@@ -560,11 +560,14 @@ function sample3D(i,R0){
       add(.5+(x-.5)*ts,.5+(y-.5)*ts,w,z/R,c,-gx*(top?1:3),-gy*(top?1:3),top?sg:sg*.25)}}
   // halo in 3D: a glow that hovers off the surface along its normals
   const surf=P.length/3;
-  if(dn!=='off'&&S.dspread>.005)for(let q=0;q<surf;q++){if(hash(q,71)>.55)continue;const t=Math.pow(hash(q,113),1.6),d=t*S.dspread*1.6,nx=N[3*q],ny=N[3*q+1],nz=N[3*q+2];
+  if(dn!=='off'&&S.dspread>.005&&FILL3()<.99)for(let q=0;q<surf;q++){if(hash(q,71)>.55)continue;const t=Math.pow(hash(q,113),1.6),d=t*S.dspread*1.6,nx=N[3*q],ny=N[3*q+1],nz=N[3*q+2];
     add(P[3*q]+nx*d,P[3*q+1]+ny*d,.42*Math.pow(1-t,1.5),Z[q]+nz*d,C[q],nx,ny,nz)}
   const res={P:new Float32Array(P),Z:new Float32Array(Z),C:new Int32Array(C),N:new Float32Array(N)};if(cache.size>400)cache.clear();cache.set(key,res);return res;
 }
 const D3=()=>S.d3;
+/* 3D solid fill: as Dot size goes from 70% to 100% the dots grow to cover the gaps, turn opaque and shade by colour, so the icon reads as a solid */
+const FILL3=()=>Math.max(0,Math.min(1,(S.size-.7)/.3));
+const R3=()=>Math.min(S.res,128);
 function upColours(i,P){const tone=S.uread==='tone',fit=(!tone&&S.dens!=='off')?.66:FIT,px=srcRGB(i),C=new Int32Array(P.length/3);
   for(let t=0,k=0;t<P.length;t+=3,k++){const u=Math.round(((P[t]-(1-fit)/2)/fit)*256),v=Math.round(((P[t+1]-(1-fit)/2)/fit)*256);
     if(u<0||v<0||u>255||v>255){C[k]=-1;continue}const q=(v*256+u)*4;C[k]=px[q+3]<20?-1:(px[q]<<16)|(px[q+1]<<8)|px[q+2]}return C}
@@ -632,25 +635,25 @@ const hexOf=c=>'#'+(c&0xffffff).toString(16).padStart(6,'0');
    In 3D the halftone follows the light on the surface instead of the distance to the edge. */
 const LX=-.42,LY=-.55,LZ=.72;
 function cloud3(W,H,T){
-  const {s,x0,y0,cell}=morphGeom(W,H),R=Math.min(S.res,88),Ls=levels('morph'),v=view3(),o=[0,0,1,0,-1,0,0,1],q=[0,0,0,1],off=S.dens==='off',sk=S.dens==='stipple',amb=1-S.d3light;
+  const {s,x0,y0,cell}=morphGeom(W,H),R=R3(),F=FILL3(),Ls=fillLv(levels('morph'),F),v=view3(),o=[0,0,1,0,-1,0,0,1],q=[0,0,0,1],off=S.dens==='off',sk=S.dens==='stipple',amb=1-S.d3light;
   const PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n),PK=new Float32Array(n),LV2=new Uint8Array(n),CC=new Int32Array(n),VV=new Uint8Array(n),WL=new Float32Array(n),AL=new Float32Array(n),vis=new Uint8Array(n);let zmin=1e9,zmax=-1e9,cntV=0;
   for(let i=0;i<n;i++){pos(i,T,o);
     const a=o[5],b=o[6],c=o[7],x1=a*v.ca+c*v.sa,z1=-a*v.sa+c*v.ca,y1=b*v.ct-z1*v.st,z2=b*v.st+z1*v.ct;
     if(z2<-.18&&phase!=='transit')continue;
     const lam=Math.max(0,x1*LX+y1*LY+z2*LZ),sh=amb+(1-amb)*lam,hv=hash(i*3+1,Math.floor(o[3]*R)+999);
     let w=off?1:o[2]*sh;if(sk&&hv>Math.pow(Math.max(0,w),.85))continue;
-    proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.05,w));CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=off?.35+.65*sh:1;vis[i]=1;cntV++;
+    proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.05,off&&F>0?sh:w));CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=(off?.35+.65*sh:1)*(1-F)+F;vis[i]=1;cntV++;
     if(q[2]<zmin)zmin=q[2];if(q[2]>zmax)zmax=q[2]}
   const NB=128,cnt=new Int32Array(NB+1),zr=Math.max(1e-6,zmax-zmin),bk=new Int32Array(n);for(let i=0;i<n;i++)if(vis[i]){bk[i]=Math.min(NB-1,((PZ[i]-zmin)/zr*NB)|0);cnt[bk[i]+1]++}
   for(let b=0;b<NB;b++)cnt[b+1]+=cnt[b];const ord=new Int32Array(cntV);for(let i=0;i<n;i++)if(vis[i])ord[cnt[bk[i]]++]=i;
-  return {PX,PY,PZ,PK,LV2,CC,VV,WL,AL,ord,zmin,zr,L:Ls,r:(s/R)*S.size/2,cell};
+  return {PX,PY,PZ,PK,LV2,CC,VV,WL,AL,ord,zmin,zr,L:Ls,F,r:(s/R)*S.size/2*(1+.52*F),cell};
 }
 const qCol={};
 function draw3D(g,W,H,T){
   g.fillStyle=col.bg;g.fillRect(0,0,W,H);const c=cloud3(W,H,T),R0=c.r*1.6,MX=mixPrep(),SL=MX.rows.slice(0,MX.n),shS=SL.map(r=>c.L.cols.map(cl=>sheet(r.nm,MX.colOn?r.c:cl,R0,0))),vsS=SL.map(r=>variants(r.nm)),unitS=SL.map(r=>new Path2D((DOTS[r.nm]||DOTS.circle).d(1))),bgS=SL.map(r=>DOTS[r.nm]&&DOTS[r.nm].bg?new Path2D(DOTS[r.nm].bg(1)):null),img=S.d3col&&!MX.colOn,NO=c.ord.length,V=MX.n>1?new Float32Array(NO):null;
   if(V)for(let j=0;j<NO;j++){const i=c.ord[j];V[j]=mixV(MX,c.VV[i]/255,c.WL[i],c.CC[i],(c.PZ[i]-c.zmin)/c.zr)}
   const cuts=V?qcuts(MX,V,NO):null;
-  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LV2[i],rr=c.r*c.L.sz[l]*c.PK[i],si=V?bandC(cuts,V[j]):0;g.globalAlpha=c.AL[i]*(.62+.38*dn);
+  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LV2[i],rr=c.r*c.L.sz[l]*c.PK[i],si=V?bandC(cuts,V[j]):0;g.globalAlpha=c.AL[i]*((.62+.38*dn)*(1-c.F)+c.F);
     if(img&&c.CC[i]>=0){// image colours: draw the dot shape directly (a sprite per colour would be thousands of sprites)
       const vs=vsS[si],unit=unitS[si],vv=vs[vs.length>1?c.VV[i]%vs.length:0],q=c.CC[i]&0xf0f0f0;g.fillStyle=qCol[q]||(qCol[q]=hexOf(q|0x080808));
       g.setTransform(rr*vv.sc,0,0,rr*vv.sc,c.PX[i],c.PY[i]);if(vv.rot)g.rotate(vv.rot);if(bgS[si]){const f=g.fillStyle;g.fillStyle=bgOf(SL[si].nm);g.fill(bgS[si]);g.fillStyle=f}g.fill(unit,'evenodd');g.setTransform(1,0,0,1,0,0)}
@@ -660,10 +663,13 @@ function draw3D(g,W,H,T){
 function svg3D(W,T){
   const c=cloud3(W,W,T),out=[],MX=mixPrep(),img=S.d3col&&!MX.colOn,NO=c.ord.length,V=new Float32Array(NO);
   for(let j=0;j<NO;j++){const i=c.ord[j];V[j]=mixV(MX,c.VV[i]/255,c.WL[i],c.CC[i],(c.PZ[i]-c.zmin)/c.zr)}const cuts=qcuts(MX,V,NO);
-  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LV2[i],si=MX.n>1?bandC(cuts,V[j]):0,rw=MX.rows[si],rr=c.r*c.L.sz[l]*c.PK[i],st=DOTS[rw.nm]||DOTS.circle,op=f3(c.AL[i]*(.62+.38*dn)),fc=img&&c.CC[i]>=0?hexOf(c.CC[i]):MX.colOn?rw.c:c.L.cols[l];
+  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LV2[i],si=MX.n>1?bandC(cuts,V[j]):0,rw=MX.rows[si],rr=c.r*c.L.sz[l]*c.PK[i],st=DOTS[rw.nm]||DOTS.circle,op=f3(c.AL[i]*((.62+.38*dn)*(1-c.F)+c.F)),fc=img&&c.CC[i]>=0?hexOf(c.CC[i]):MX.colOn?rw.c:c.L.cols[l];
     out.push(`<g transform="translate(${f3(c.PX[i])} ${f3(c.PY[i])})" fill-opacity="${op}">${st.bg?`<path d="${st.bg(rr)}" fill="${bgOf(rw.nm)}"/>`:''}<path d="${st.d(rr)}" fill-rule="evenodd" fill="${fc}"/></g>`)}
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}"><rect width="${W}" height="${W}" fill="${col.bg}"/>${out.join('')}</svg>`;
 }
+function fillLv(L,F){if(F<=0)return L;
+  const single=L.cols.every(c=>c===L.cols[0]),base=toRGB(L.cols[0]),mx=(a,b,t)=>'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*t)).join(',')+')';
+  return {sz:L.sz.map(z=>z+(1-z)*F),cols:single?L.cols.map((c,l)=>{const t=l/(LV-1),sh=t<.6?mx(base,[0,0,0],(.6-t)/.6*.55*F):mx(base,[255,255,255],(t-.6)/.4*.3*F);return sh}):L.cols}}
 function morphGeom(W,H){const s=Math.min(W,H)*.94;return {s,x0:(W-s)/2,y0:(H-s)/2,cell:s/(LK()?S.lres:S.res)}}
 const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 function localU(i,T){if(phase!=='transit')return 1;const span=1-S.stag;return span<=0?(T>=DL[i]?1:0):Math.min(1,Math.max(0,(T-DL[i])/span))}
@@ -893,12 +899,13 @@ for(const el of $$('[data-k]'))el.addEventListener('input',()=>{
   save();syncUI();
   if(k==='set'||k==='q'){filterPool();newLayout()}
   else if(k==='n')newLayout();
-  else if(['res','dens','dspread','ddepth','lres','d3','d3shape','d3depth','d3bev','d3bevR','d3tap','d3faces','d3wall','d3col'].includes(k)){if(phase!=='idle')morphTo(B>=0?B:A)}
+  else if(['res','dens','dspread','ddepth','lres','d3','d3shape','d3depth','d3bev','d3bevR','d3tap','d3faces','d3wall','d3col'].includes(k)||(k==='size'&&S.d3&&fullCh())){if(phase!=='idle')morphTo(B>=0?B:A)}
   if(k==='mix'&&S.mix&&LK()){S.dot=(S.mixSet&&S.mixSet[0])||'circle';save();syncUI();restyle()}
   if(k==='uread')restyleUploads();
   if(['mode','pal','pbg','pfg','pac','ibg','ifg','pat'].includes(k)){readCols();rampUI()}
   dirty=pdirty=true;
 });
+let lastFull=FILL3()>=.99;const fullCh=()=>{const f=FILL3()>=.99,c=f!==lastFull;lastFull=f;return c};
 function set3D(v){S.d3=v;save();syncUI();if(phase!=='idle')morphTo(B>=0?B:A);dirty=true}
 $('#b3d').onclick=()=>set3D(!S.d3);
 stage.addEventListener('pointerdown',e=>{if(!S.d3)return;dragging={x:e.clientX,y:e.clientY,a:dragOff,t:S.d3tilt};stage.classList.add('drag');stage.setPointerCapture(e.pointerId)});
