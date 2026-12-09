@@ -922,7 +922,7 @@ function cloud3(W,H,T){
     rot3(o[5],o[6],o[7],v,NR);const x1=NR[0],y1=NR[1],z2=NR[2];
     if(z2<-.18&&phase!=='transit')continue;
     const lam=Math.max(0,x1*LX+y1*LY+z2*LZ),sh=amb+(1-amb)*lam,hv=hash(i*3+1,Math.floor(o[3]*R)+999),ins=INS(o[2]),lt=.1+.9*(darkG?sh:1-sh),tone=heat?heatT(heatF(o[8]||0,Math.max(0,x1*HX+y1*HY+z2*HZ),o[0],o[1],hsrc,hlq,htm)+hl*.3*(lt-.5),hb,hph)*(LV-1)/LV:WC(o[2])*lt;
-    let w=off?1:tone;if(heat&&INS(o[2]))w=tone;else if(!off){const hw=htMod(S.dens,w,Math.floor(o[0]*R),Math.floor(o[1]*R),o[0],o[1],hv);if(ins)w=colOnly(hw,w);else{w=hw;if(w<0)continue}}
+    let w=off?1:heat&&!ins?WC(o[2])*lt:tone;/* glow dots in heatmap mode keep a steady size from their own glow and the light; only their colour flows, and Dot pulse never reaches them */if(heat&&ins)w=tone;else if(!off){const hw=htMod(S.dens,w,Math.floor(o[0]*R),Math.floor(o[1]*R),o[0],o[1],hv);if(ins)w=colOnly(hw,w);else{w=hw;if(w<0)continue}}
     proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.02,off&&F>0?sh:w));LC[i]=off?LV2[i]:lev(ins?w:tone);SZ[i]=ins?(1+(.12+.5*(1-Math.min(1,Math.abs(z2))))*S.size**4)*(hpu?1+hpu*.32*(.5-.5*Math.cos(6.2832*tone)):1):Ls.sz[LV2[i]];/* Dot pulse: dots swell where a band passes, never shrink, so no gaps open *//* at full size, dots on slopes that turn away grow so depth steps never open cracks */IN[i]=ins?1:0;CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=ins?1:(off?.35+.65*sh:1)*(1-F)+F;vis[i]=1;cntV++;
     if(q[2]<zmin)zmin=q[2];if(q[2]>zmax)zmax=q[2]}
   const NB=128,cnt=new Int32Array(NB+1),zr=Math.max(1e-6,zmax-zmin),bk=new Int32Array(n);for(let i=0;i<n;i++)if(vis[i]){bk[i]=Math.min(NB-1,((PZ[i]-zmin)/zr*NB)|0);cnt[bk[i]+1]++}
