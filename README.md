@@ -4,7 +4,7 @@ A dot-matrix icon tool. Pick filled or line icons, or upload your own, and watch
 
 - Dot styles: circle, square, bandhani knot, sparkle, ring, stripes, plus, dot square, cross dot, five pixel tiles, and linked dots for line icons
 - Mix styles and map them by image brightness, highlight and shadow, or depth
-- Halftone density gradient with an editable colour ramp
+- Halftone density gradient with a Figma-style gradient editor: drag stops, set hex and position, update a preset, save as new, discard, or go back to original
 - 3D: inflate or extrude any icon into a spinning dot surface, with extrusion depth, bevel, taper, faces and side-wall spacing
 - 3D view compass on the stage and view presets (front, back, left, right, top, bottom, iso), with X, Y and Z angle controls
 - Pause and play any time (P), light and dark mode, and Copy as SVG or PNG

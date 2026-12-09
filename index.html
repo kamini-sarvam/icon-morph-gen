@@ -139,12 +139,25 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
     <div class="cols" id="customCols" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>Ground<input type="color" data-k="ibg"></label><label>Dots<input type="color" data-k="ifg"></label></div>
     <div id="densBox">
     <div class="sel"><span>Gradient</span><select data-k="dens"><option value="off">Off</option><option value="size">Halftone size</option><option value="stipple">Stipple scatter</option><option value="dither">Ordered dither</option><option value="grain">Grain</option><option value="wave">Wave screen</option><option value="rings">Ripple rings</option><option value="diag">Line screen</option></select></div>
-    <div class="sel"><span>Ramp</span><select data-k="dramp"><option value="auto">Auto</option><option value="orbital">Navy to green</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="bloom">Bloom</option><option value="lime">Lime</option><option value="ember">Ember</option><option value="mono">Greys</option><option value="single">Single colour</option><option value="custom">Custom</option><optgroup label="From your swatches"><option value="apricot">Apricot sky</option><option value="dusk">Dusk</option><option value="gildmist">Gilded mist</option><option value="cobalt">Cobalt</option><option value="suntide">Sunrise tide</option><option value="indpeach">Indigo peach</option><option value="peri">Periwinkle</option><option value="buttersky">Butter sky</option><option value="meadow">Meadow</option><option value="limecream">Lime cream</option><option value="olivegold">Olive gold</option><option value="sageblush">Sage blush</option><option value="rose">Rose</option><option value="orchid">Orchid</option><option value="plum">Plum</option><option value="lilac">Lilac</option><option value="crimson">Crimson mist</option><option value="fig">Fig</option><option value="coral">Coral</option><option value="butter">Butter</option><option value="saffron">Saffron</option><option value="amber">Amber</option></optgroup></select></div>
-    <details id="rampEd"><summary>Edit gradient colours</summary>
-      <div class="rampBar" id="rampBar"></div>
-      <div class="stops" id="stops"></div>
-      <p class="note"><button id="addStop" class="lnk">Add a colour</button> · <button id="resetRamp" class="lnk">Back to default</button></p>
-      <p class="note">Left is the faint edge, right is the dense core.</p>
+    <div class="sel"><span>Ramp</span><select data-k="dramp"><option value="auto">Auto</option><option value="orbital">Navy to green</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="bloom">Bloom</option><option value="lime">Lime</option><option value="ember">Ember</option><option value="mono">Greys</option><option value="single">Single colour</option><optgroup label="From your swatches"><option value="apricot">Apricot sky</option><option value="dusk">Dusk</option><option value="gildmist">Gilded mist</option><option value="cobalt">Cobalt</option><option value="suntide">Sunrise tide</option><option value="indpeach">Indigo peach</option><option value="peri">Periwinkle</option><option value="buttersky">Butter sky</option><option value="meadow">Meadow</option><option value="limecream">Lime cream</option><option value="olivegold">Olive gold</option><option value="sageblush">Sage blush</option><option value="rose">Rose</option><option value="orchid">Orchid</option><option value="plum">Plum</option><option value="lilac">Lilac</option><option value="crimson">Crimson mist</option><option value="fig">Fig</option><option value="coral">Coral</option><option value="butter">Butter</option><option value="saffron">Saffron</option><option value="amber">Amber</option></optgroup></select></div>
+    <details id="rampEd" open><summary>Edit gradient colours</summary>
+      <div class="gEd" id="gEd">
+        <div class="gHead"><span id="gName"></span><span class="gTag" id="gTag" hidden></span><button class="gIc" id="gFlip" title="Flip gradient" aria-label="Flip gradient">⇄</button></div>
+        <div class="gBar" id="gBar"><div class="gFill" id="gFill"></div><div id="gKnobs"></div></div>
+        <div class="gSub"><span>Stops</span><button class="gIc" id="gAdd" title="Add a stop" aria-label="Add a stop">+</button></div>
+        <div class="gRows" id="gRows"></div>
+        <div class="gAct">
+          <button class="gBtn pri" id="gSave">Update preset</button>
+          <button class="gBtn" id="gNew">Save as new</button>
+          <button class="gBtn" id="gDiscard">Discard</button>
+          <button class="gBtn" id="gOrig">Back to original</button>
+          <button class="gBtn" id="gDel">Delete preset</button>
+        </div>
+        <div class="gNewRow" id="gNewRow" hidden><input type="text" id="gNewName" placeholder="Preset name" aria-label="New preset name" maxlength="40"><button class="gBtn pri" id="gNewOk">Save</button><button class="gBtn" id="gNewNo">Cancel</button></div>
+        <p class="note" id="gMsg" aria-live="polite"></p>
+        <p class="note">Click the bar to add a stop. Drag a stop to move it. Select a stop and press Delete to remove it. Left is the faint edge, right is the dense core.</p>
+      </div>
+      <p class="note" id="gNone" hidden>Single colour has no gradient. Pick a ramp above to edit it.</p>
     </details>
     <label class="rg"><span id="haloLbl">Halo spread</span><output data-o="dspread"></output><input type="range" data-k="dspread" min=".01" max=".25" step=".01"></label>
     <label class="rg" id="coreRow"><span>Core depth</span><output data-o="ddepth"></output><input type="range" data-k="ddepth" min=".02" max=".3" step=".01"></label>
@@ -219,6 +232,26 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
 .tile svg{width:100%;height:100%;fill:currentColor;display:block}
 .upi{display:block;width:100%;height:100%;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 #rampEd{margin:6px 0 8px}#rampEd summary{cursor:pointer;min-height:30px;display:flex;align-items:center;font-size:13px}#rampEd summary::before{content:'▸';margin-right:6px}#rampEd[open] summary::before{content:'▾'}
+.gEd{display:grid;gap:8px;margin-top:4px}
+.gHead,.gSub{display:flex;align-items:center;gap:6px;font-size:13px}.gSub{font-size:12px;color:var(--mute)}#gName{font-weight:600}
+.gTag{font-size:11px;padding:1px 7px;border-radius:9999px;border:1px solid var(--line);color:var(--mute)}.gTag.dirty{color:#0d99ff;border-color:#0d99ff}
+.gIc{margin-left:auto;border:1px solid var(--line);background:var(--chip);border-radius:4px;min-width:28px;min-height:28px;cursor:pointer;font-size:14px}
+.gBar{position:relative;height:26px;margin:2px 8px;cursor:copy;touch-action:none}
+.gFill{position:absolute;inset:0;border-radius:4px;border:1px solid var(--line)}
+.gK{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:3px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.3);cursor:grab;padding:0}
+.gK:active{cursor:grabbing}.gK[aria-pressed=true]{box-shadow:0 0 0 2px #0d99ff,0 1px 4px rgba(0,0,0,.35);z-index:2}
+.gRows{display:grid;gap:2px}
+.gRow{display:grid;grid-template-columns:64px 24px 1fr 24px;align-items:center;gap:6px;padding:2px 4px;border-radius:4px;cursor:default}
+.gRow.on{background:light-dark(#e5f2ff,#17293d)}
+.gRow label{display:flex;align-items:center;font-size:13px;color:var(--mute)}
+.gRow input[type=number],.gRow input[type=text]{min-height:28px;border:1px solid transparent;background:none;border-radius:3px;padding:2px 4px;font-size:13px;width:100%;font-variant-numeric:tabular-nums}
+.gRow input[type=number]{width:46px;-moz-appearance:textfield}.gRow input[type=number]::-webkit-inner-spin-button{display:none}.gRow input:hover,.gRow input:focus{border-color:var(--line)}
+.gRow input[type=color]{width:24px;height:24px;border:1px solid var(--line);border-radius:3px;padding:0;background:none;cursor:pointer}
+.gRow button{border:0;background:none;cursor:pointer;color:var(--mute);min-height:28px;font-size:16px}.gRow button:disabled{opacity:.3;cursor:default}
+.gAct{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gAct [hidden]{display:none}.gNewRow{display:flex;flex-wrap:wrap;gap:6px}
+.gBtn{border:1px solid var(--line);background:var(--chip);border-radius:4px;padding:5px 6px;min-height:32px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.gBtn.pri{background:var(--action);color:var(--onaction);border-color:var(--action)}.gBtn:disabled{opacity:.4;cursor:default}
+.gNewRow input{flex:1;min-width:120px;min-height:32px;border:1px solid var(--line);background:var(--chip);border-radius:4px;padding:2px 8px;font-size:14px}
 .rampBar{height:16px;border-radius:3px;border:1px solid var(--line);margin:6px 0}
 .stops{display:flex;flex-wrap:wrap;gap:6px}.stop{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:3px;padding:2px;background:var(--chip)}
 .stop input{width:32px;height:28px;border:0;padding:0;background:none}.stop button{border:0;background:none;cursor:pointer;min-width:22px;min-height:28px;color:var(--mute)}
@@ -481,6 +514,9 @@ const DEF={set:'all',q:'',hold:1.2,dur:1.6,stag:.35,disp:.25,res:120,dkeep:1,lAz
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 S.pat=false;if(S.dramp==='palette')S.dramp='auto';
+if(!S.rampSaved||typeof S.rampSaved!=='object')S.rampSaved={};if(!Array.isArray(S.rampUser))S.rampUser=[];if(!S.rampDraft||typeof S.rampDraft!=='object')S.rampDraft={};
+if(Array.isArray(S.rampC)&&S.rampC.length>1){const id='u'+Date.now().toString(36);S.rampUser.push({id,name:'My gradient',stops:S.rampC});if(S.dramp==='custom')S.dramp=id}
+S.rampC=null;if(S.dramp==='custom')S.dramp='auto';
 if(S.ucol!=='orig'&&S.ucol!=='mono')S.ucol=S.d3col===false?'mono':'orig';S.d3col=S.ucol==='orig';
 if(S.gv!==2){S.res=DEF.res;S.size=DEF.size;S.dkeep=1;S.gv=2}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -690,14 +726,22 @@ const RAMPS={sunset:['#fef4c4','#fce36d','#ff8131','#f51412','#8f000a','#1a0000'
 const ORB=['#e0f5d6','#bae4a2','#93d887','#5dc6a8','#21a1d0','#076ac8','#00205e','#01010f'],ORBD=['#163628','#2f8f6a','#35afc9','#6fb8ff','#cfe6ff','#ffffff'];
 const toRGB=c=>{if(c[0]==='#'){const h=c.length===4?[...c.slice(1)].map(x=>x+x).join(''):c.slice(1);return [0,2,4].map(i=>parseInt(h.substr(i,2),16))}return (c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number)};
 const lum=c=>{const [r,g,b]=toRGB(c);return (.299*r+.587*g+.114*b)/255};
-const rampAt=(stops,t)=>{const q=stops.map(toRGB),p=t*(q.length-1),i=Math.min(q.length-2,Math.floor(p)),f=p-i;return 'rgb('+q[i].map((v,k)=>Math.round(v+(q[i+1][k]-v)*f)).join(',')+')'};
+/* a stop list is plain colours (evenly spaced) or {c,p} stops with a position 0..1 */
+const nz=st=>{const n=st.length;return st.map((x,i)=>typeof x==='string'?{c:x,p:n>1?i/(n-1):0}:{c:x.c,p:Math.max(0,Math.min(1,+x.p||0))}).sort((a,b)=>a.p-b.p)};
+const rampAt=(stops,t)=>{const q=nz(stops);let i=0;while(i<q.length-2&&t>q[i+1].p)i++;const a=q[i],b=q[Math.min(i+1,q.length-1)],f=b.p>a.p?Math.max(0,Math.min(1,(t-a.p)/(b.p-a.p))):(t<a.p?0:1),A=toRGB(a.c),Bc=toRGB(b.c);return 'rgb('+A.map((v,k)=>Math.round(v+(Bc[k]-v)*f)).join(',')+')'};
+const rampRev=st=>nz(st).map(x=>({c:x.c,p:1-x.p})).reverse();
+/* presets: the original, your saved version of it, and unsaved edits on top */
+const userP=id=>S.rampUser.find(u=>u.id===id);
+const rampOrig=k=>RAMPS[k]||(k==='orbital'?ORB:null)||(userP(k)||{}).stops||null;
+const rampSavedOf=k=>S.rampSaved[k]||rampOrig(k);
+const rampCur=k=>S.rampDraft[k]||rampSavedOf(k);
 /* the colour stops of the density ramp, faint edge first, dense core last */
 function rampStops(kind,off){
   const one=kind==='pat'?(S.picol==='ac'?S.pac:S.picol==='fg'?S.pfg:S.pic):col.dot,bg=kind==='pat'?S.pbg:col.bg;
   let mode=off?'single':S.dramp;if(mode==='auto')mode=kind==='pat'?'palette':'orbital';
-  if(mode==='custom'&&Array.isArray(S.rampC)&&S.rampC.length>1)return S.rampC;
-  if(RAMPS[mode])return lum(bg)<.45?RAMPS[mode].slice().reverse():RAMPS[mode];
-  return mode==='orbital'||mode==='custom'?(lum(bg)<.45?ORBD:ORB):mode==='palette'?[rampAt([bg,S.pac],.45),S.pac,one]:null;
+  if(mode==='orbital'&&!S.rampDraft.orbital&&!S.rampSaved.orbital)return lum(bg)<.45?ORBD:ORB;
+  const st=mode==='palette'?null:rampCur(mode);if(st)return lum(bg)<.45?rampRev(st):nz(st);
+  return mode==='palette'?[rampAt([bg,S.pac],.45),S.pac,one]:null;
 }
 const toHex=c=>'#'+toRGB(c).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 function levels(kind){
@@ -1111,16 +1155,72 @@ dotPick.addEventListener('click',e=>{
   if(S.mix&&DOTS[nm].line){S.mix=false;toast('Linked uses line icons, so Mix styles is off.')}
   const was=LK();S.dot=nm;save();syncUI();
   if(LK()&&!was){$('#poolNote').textContent='Loading line icons…';loadLine().then(()=>{if(LK())restyle()})}else if(was!==LK())restyle();else dirty=pdirty=true});
-function rampUI(){
-  const st=(rampStops('morph',false)||[col.dot]).map(toHex);
-  $('#rampBar').style.background=`linear-gradient(90deg,${st.join(',')})`;
-  $('#stops').innerHTML=st.map((c,k)=>`<span class="stop"><input type="color" value="${c}" data-stop="${k}" aria-label="Colour ${k+1}">${st.length>2?`<button data-rm="${k}" aria-label="Remove colour ${k+1}">×</button>`:''}</span>`).join('');
+/* ---------- gradient editor, Figma style: drag stops on the bar, edit hex and position ---------- */
+const edKey=()=>S.dramp==='auto'?'orbital':S.dramp;
+const rampName=k=>{const o=[...$('[data-k=dramp]').options].find(o=>o.value===k);return o?o.textContent:k};
+const sameStops=(a,b)=>JSON.stringify(nz(a).map(x=>[toHex(x.c),Math.round(x.p*1000)]))===JSON.stringify(nz(b).map(x=>[toHex(x.c),Math.round(x.p*1000)]));
+let gW=[],gSel=null,gMenuSig='';
+function rampMenu(){
+  const sig=JSON.stringify(S.rampUser.map(u=>[u.id,u.name]));if(sig===gMenuSig)return;gMenuSig=sig;
+  const sel=$('[data-k=dramp]');sel.querySelector('#uPres')?.remove();
+  if(S.rampUser.length){const g=document.createElement('optgroup');g.id='uPres';g.label='Your presets';
+    for(const u of S.rampUser){const o=document.createElement('option');o.value=u.id;o.textContent=u.name;g.append(o)}sel.append(g)}
 }
-function setRamp(list){S.rampC=list;S.dramp='custom';save();syncUI();dirty=pdirty=true}
-$('#stops').addEventListener('input',e=>{const t=e.target.closest('[data-stop]');if(!t)return;const st=[...$$('#stops [data-stop]')].map(x=>x.value);S.rampC=st;S.dramp='custom';save();$('#rampBar').style.background=`linear-gradient(90deg,${st.join(',')})`;$('[data-k=dramp]').value='custom';dirty=pdirty=true});
-$('#stops').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const st=[...$$('#stops [data-stop]')].map(x=>x.value);st.splice(+b.dataset.rm,1);setRamp(st)});
-$('#addStop').onclick=()=>{const st=(rampStops('morph',false)||[col.dot]).map(toHex);if(st.length>=10){toast('Up to 10 colours.');return}const k=Math.max(1,Math.floor(st.length/2));st.splice(k,0,toHex(rampAt(st,k/(st.length))));setRamp(st)};
-$('#resetRamp').onclick=()=>{S.rampC=null;S.dramp='auto';save();syncUI();dirty=pdirty=true};
+function gLoad(){const k=edKey(),st=rampCur(k),i=Math.max(0,gW.indexOf(gSel));gW=st?nz(st).map(x=>({c:toHex(x.c),p:x.p})):[];gSel=gW[Math.min(i,gW.length-1)]||null}
+function gCommit(rows){
+  const k=edKey();gW.sort((a,b)=>a.p-b.p);
+  if(sameStops(gW,rampSavedOf(k)))delete S.rampDraft[k];else S.rampDraft[k]=gW.map(x=>({c:x.c,p:+x.p.toFixed(4)}));
+  save();dirty=pdirty=true;gPaint(rows);
+}
+function gPaint(rows=true){
+  const k=edKey(),ok=!!rampOrig(k);$('#gEd').hidden=!ok;$('#gNone').hidden=ok;if(!ok)return;
+  const css=`linear-gradient(90deg,${gW.map(x=>`${x.c} ${(x.p*100).toFixed(1)}%`).join(',')})`;$('#gFill').style.background=css;
+  $('#gKnobs').innerHTML=gW.map((x,i)=>`<button class="gK" data-gi="${i}" style="left:${x.p*100}%;background:${x.c}" aria-pressed="${x===gSel}" aria-label="Stop ${i+1}, ${x.c}, ${Math.round(x.p*100)}%"></button>`).join('');
+  if(rows)$('#gRows').innerHTML=gW.map((x,i)=>`<div class="gRow${x===gSel?' on':''}" data-gi="${i}"><label><input type="number" min="0" max="100" step="1" value="${Math.round(x.p*100)}" data-gf="p" aria-label="Stop ${i+1} position">%</label><input type="color" value="${x.c}" data-gf="c" aria-label="Stop ${i+1} colour"><input type="text" value="${x.c.slice(1).toUpperCase()}" data-gf="h" maxlength="7" spellcheck="false" aria-label="Stop ${i+1} hex"><button data-grm="${i}" aria-label="Remove stop ${i+1}" ${gW.length<3?'disabled':''}>−</button></div>`).join('');
+  else for(const r of $$('#gRows .gRow'))r.classList.toggle('on',gW[+r.dataset.gi]===gSel);
+  const user=!!userP(k),draft=!!S.rampDraft[k],saved=!!S.rampSaved[k];
+  $('#gName').textContent=rampName(S.dramp==='auto'?'orbital':k)+(S.dramp==='auto'?' (Auto)':'');
+  const tag=$('#gTag');tag.hidden=!draft&&!saved;tag.textContent=draft?'Unsaved changes':'Your version';tag.classList.toggle('dirty',draft);
+  $('#gSave').disabled=$('#gDiscard').disabled=!draft;$('#gOrig').hidden=user;$('#gOrig').disabled=!draft&&!saved;$('#gDel').hidden=!user;
+}
+function rampUI(){rampMenu();gLoad();gPaint()}
+function gMsg(t){$('#gMsg').textContent=t;clearTimeout(gMsg.t);gMsg.t=setTimeout(()=>$('#gMsg').textContent='',4000)}
+const gPos=e=>{const b=$('#gBar').getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-b.left)/b.width))};
+$('#gBar').addEventListener('pointerdown',e=>{
+  const kn=e.target.closest('.gK');let st;
+  if(kn)st=gW[+kn.dataset.gi];else{if(gW.length>=16){gMsg('Up to 16 stops.');return}const p=gPos(e);st={c:toHex(rampAt(gW,p)),p};gW.push(st)}
+  gSel=st;gCommit();const bar=$('#gBar');bar.setPointerCapture(e.pointerId);let moved=false;
+  const mv=ev=>{moved=true;st.p=gPos(ev);gW.sort((a,b)=>a.p-b.p);gCommit(false);const r=$$('#gRows .gRow')[gW.indexOf(st)];if(r)r.querySelector('[data-gf=p]').value=Math.round(st.p*100)};
+  const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up);if(moved)gPaint();$(`.gK[data-gi="${gW.indexOf(st)}"]`)?.focus()};
+  bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);e.preventDefault();
+});
+function gRemove(st){if(gW.length<3){gMsg('A gradient needs at least two stops.');return}const i=gW.indexOf(st);gW.splice(i,1);gSel=gW[Math.min(i,gW.length-1)];gCommit()}
+$('#gEd').addEventListener('keydown',e=>{
+  if(e.target.matches('input'))return;const kn=e.target.closest('.gK');if(kn)gSel=gW[+kn.dataset.gi];if(!gSel)return;
+  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();gRemove(gSel);$(`.gK[data-gi="${gW.indexOf(gSel)}"]`)?.focus()}
+  else if(e.target.closest('.gK')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const st=gSel;st.p=Math.max(0,Math.min(1,st.p+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.1:.01)));gCommit();$(`.gK[data-gi="${gW.indexOf(st)}"]`)?.focus()}
+});
+$('#gRows').addEventListener('pointerdown',e=>{const r=e.target.closest('.gRow');if(!r)return;const st=gW[+r.dataset.gi];if(st!==gSel){gSel=st;gPaint(false)}});
+$('#gRows').addEventListener('click',e=>{const b=e.target.closest('[data-grm]');if(b)gRemove(gW[+b.dataset.grm])});
+$('#gRows').addEventListener('input',e=>{const f=e.target.dataset.gf,r=e.target.closest('.gRow');if(!f||!r)return;const st=gW[+r.dataset.gi];
+  if(f==='c'){st.c=e.target.value;r.querySelector('[data-gf=h]').value=st.c.slice(1).toUpperCase();gCommit(false)}
+  else if(f==='h'){const v=e.target.value.replace('#','').trim();if(/^[0-9a-f]{6}$/i.test(v)||/^[0-9a-f]{3}$/i.test(v)){st.c=toHex('#'+v);r.querySelector('[data-gf=c]').value=st.c;gCommit(false)}}
+  else if(f==='p'){const v=+e.target.value;if(e.target.value!==''&&isFinite(v)){st.p=Math.max(0,Math.min(100,v))/100;gCommit(false)}}});
+$('#gRows').addEventListener('change',e=>{if(e.target.dataset.gf)gPaint()});
+$('#gAdd').onclick=()=>{if(gW.length>=16){gMsg('Up to 16 stops.');return}let best=0,at=.5;for(let i=0;i<gW.length-1;i++){const d=gW[i+1].p-gW[i].p;if(d>best){best=d;at=(gW[i].p+gW[i+1].p)/2}}const st={c:toHex(rampAt(gW,at)),p:at};gW.push(st);gSel=st;gCommit()};
+$('#gFlip').onclick=()=>{for(const x of gW)x.p=1-x.p;gCommit()};
+$('#gSave').onclick=()=>{const k=edKey(),d=S.rampDraft[k];if(!d)return;const u=userP(k);if(u)u.stops=d;else S.rampSaved[k]=d;delete S.rampDraft[k];save();rampUI();gMsg(`Saved. ${rampName(k)} now uses these colours.`)};
+$('#gDiscard').onclick=()=>{delete S.rampDraft[edKey()];save();dirty=pdirty=true;rampUI();gMsg('Changes discarded.')};
+$('#gOrig').onclick=()=>{const k=edKey();delete S.rampDraft[k];delete S.rampSaved[k];save();dirty=pdirty=true;rampUI();gMsg(`${rampName(k)} is back to its original colours.`)};
+$('#gNew').onclick=()=>{$('#gNewRow').hidden=false;const n=$('#gNewName');n.value=rampName(edKey()).replace(/ copy( \d+)?$/,'')+' copy';n.focus();n.select()};
+$('#gNewNo').onclick=()=>{$('#gNewRow').hidden=true};
+$('#gNewName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gNewOk').click();else if(e.key==='Escape')$('#gNewNo').click()});
+$('#gNewOk').onclick=()=>{const name=$('#gNewName').value.trim();if(!name){gMsg('Give the preset a name.');return}
+  const k=edKey(),stops=gW.map(x=>({c:x.c,p:+x.p.toFixed(4)})),id='u'+Date.now().toString(36);
+  S.rampUser.push({id,name,stops});delete S.rampDraft[k];S.dramp=id;$('#gNewRow').hidden=true;save();syncUI();dirty=pdirty=true;gMsg(`Saved as "${name}" in Your presets.`)};
+$('#gDel').onclick=()=>{const b=$('#gDel'),k=edKey(),u=userP(k);if(!u)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to delete';setTimeout(()=>{delete b.dataset.sure;b.textContent='Delete preset'},3000);return}
+  delete b.dataset.sure;b.textContent='Delete preset';S.rampUser=S.rampUser.filter(x=>x!==u);delete S.rampDraft[k];S.dramp='auto';save();syncUI();dirty=pdirty=true;gMsg(`Deleted "${u.name}".`)};
 const MAPNOTE={bright:'Top row takes the darkest parts of the image, bottom row the brightest. Built-in icons have no image, so they use light and shade instead.',light:'Top row takes the shadows and faint edges, bottom row the highlights and dense core. Turn on a density gradient or 3D for this to show.',depth:'Top row takes the far side, bottom row the near side. Turn on 3D.',random:'Styles are scattered at random. The amount sets how much of each appears.'};
 function tileUI(){const on=!(S.mix&&!LK())&&DOTS[S.dot]&&DOTS[S.dot].bg;$('#tilePanel').hidden=!on;if(!on)return;
   const M=mixPrep();$('#tcFg').value=toHex(M.rows[0].c);$('#tcBg').value=toHex(bgOf(S.dot))}
@@ -1142,6 +1242,7 @@ $('#mixRows').addEventListener('input',e=>{const row=e.target.closest('.mrow');i
 $('#mixRows').addEventListener('click',e=>{const b=e.target.closest('[data-mu],[data-md]');if(!b)return;const nm=b.closest('.mrow').dataset.nm,L=S.mixSet.slice(),k=L.indexOf(nm),j=k+(b.matches('[data-mu]')?-1:1);
   if(k<0||j<0||j>=L.length)return;[L[k],L[j]]=[L[j],L[k]];S.mixSet=L;save();b.blur();mixUI();dirty=pdirty=true});
 function syncUI(){
+  if(typeof rampMenu==='function')rampMenu();
   for(const el of $$('[data-k]')){const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]}
   for(const o of $$('[data-o]'))o.textContent=fmt[o.dataset.o](+S[o.dataset.o]);
   if(typeof lpadUI==='function')lpadUI();
@@ -1151,7 +1252,7 @@ function syncUI(){
   $('#linkRow').hidden=!LK();$('#densBox').hidden=LK();$('#densOff').hidden=!LK();$('#resRow').hidden=LK();
   $('#customCols').hidden=S.mode!=='custom';$('#d3Body').hidden=!S.d3;$('#extBox').hidden=S.d3shape!=='extrude';
   const d3n=S.d3&&!LK();$('#coreRow').hidden=d3n;$('#haloLbl').textContent=d3n?'Glow spread':'Halo spread';$('#densNote').textContent=d3n?'Gradient and light only change colour. Dot size and spacing come from Grid, Dot density and Dot size. The glow outside the shape fades out.':'Gradient only changes colour inside the shape. Dot size and spacing come from Grid, Dot density and Dot size. The halo outside fades out.';
-  if($('#rampBar'))rampUI();
+  if($('#gBar'))rampUI();
   $('#b3d').setAttribute('aria-pressed',!!S.d3);$('#b3d').textContent='3D: '+(S.d3?'on':'off');stage.classList.toggle('d3',!!S.d3);
   grid.classList.toggle('nums',S.nums);$('#bNums').textContent=S.nums?'Hide numbers':'Show numbers';
   $('#lbBody').hidden=!S.lb;$('#ureadRow').hidden=$('#ucolRow').hidden=!ICONS.some(c=>c.up&&!c.gone);
