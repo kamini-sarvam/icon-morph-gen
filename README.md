@@ -8,6 +8,7 @@ A dot-matrix icon tool. Pick filled or line icons, or upload your own, and watch
 - 3D: inflate or extrude any icon into a spinning dot surface, with extrusion depth, bevel, taper, faces and side-wall spacing
 - Upload, drag in or paste images and SVG code
 - Export PNG, SVG or a WebM recording
+- Every colour picker opens the Sarvam colour library (11 families, 50 to 950), with recent colours, a hex field and a custom picker
 
 Open `index.html` through any static web server (it loads `icons.json` and `icons-line.json` beside it). On GitHub Pages it runs as is.
 

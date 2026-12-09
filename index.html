@@ -973,5 +973,87 @@ fetch('icons.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}
 }).catch(e=>{grid.innerHTML='<p class="empty">The icon library did not load. Reload the page to try again.</p>';$('#st').textContent='Icons unavailable'});
 }
 </script>
+<style>
+/* ---------- Colour library: opens from every colour picker, like Figma's library swatches ---------- */
+.clib{position:fixed;z-index:50;width:312px;max-height:min(560px,calc(100dvh - 24px));display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a;font-size:12px}
+.clib[hidden]{display:none!important}
+.clib-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.clib-hd b{font-size:13px;font-weight:600;flex:1}
+.clib-x{border:0;background:none;color:var(--mute);cursor:pointer;width:28px;height:28px;border-radius:var(--r-sm);font-size:16px}.clib-x:hover{background:var(--hover);color:var(--ink)}
+.clib-cur{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.clib-sw{width:28px;height:28px;border-radius:var(--r-sm);border:1px solid var(--line);flex:none}
+.clib-hex{flex:1;min-width:0;height:28px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--chip);color:var(--ink);font:12px var(--mono);padding:0 8px;text-transform:uppercase}
+.clib-more{height:28px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--chip);color:var(--ink);font-size:12px;font-weight:500;padding:0 8px;cursor:pointer;white-space:nowrap}.clib-more:hover{background:var(--hover)}
+.clib-body{overflow:auto;padding:4px 12px 12px}
+.clib-fam{margin-top:8px}
+.clib-fam>span{display:flex;justify-content:space-between;color:var(--mute);margin-bottom:4px}
+.clib-row{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+.clib-row button{aspect-ratio:1;border:0;border-radius:4px;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px #00000014;position:relative}
+.clib-row button:hover{transform:scale(1.18);z-index:1;box-shadow:inset 0 0 0 1px #00000026,0 1px 3px #00000033}
+.clib-row button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--sel)}
+.clib-tip{min-height:16px;margin-top:8px;font-family:var(--mono);color:var(--mute)}
+@media(max-width:760px){.clib{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto}}
+input[type=color]{cursor:pointer}
+</style>
+<div class="clib" id="clib" role="dialog" aria-label="Colour library" hidden>
+  <div class="clib-hd"><b>Sarvam colours</b><button class="clib-x" id="clibX" aria-label="Close">×</button></div>
+  <div class="clib-cur"><span class="clib-sw" id="clibSw"></span><input class="clib-hex" id="clibHex" aria-label="Hex colour" maxlength="7" spellcheck="false"><button class="clib-more" id="clibMore" title="Open the full colour picker">Custom…</button></div>
+  <div class="clib-body" id="clibBody"></div>
+</div>
+<script>
+{
+/* Sarvam expressive palette: 11 steps per family, light to dark */
+const STEPS=[50,100,200,300,400,500,600,700,800,900,950];
+const PAL=[
+ ['Recent',[]],
+ ['White',STEPS,'FCFCFC FAFAFA F7F7F7 F5F5F5 F2F2F2 F0F0F0 EDEDED EBEBEB E8E8E8 E6E6E6 E0E0E0'],
+ ['Grey',[200,300,400,500,600,700,800],'D1D1D1 BDBDBD A8A8A8 949494 858585 757575 595959'],
+ ['Black',[950,900,800,700,600,500,400,300,200,100,50],'050505 0A0A0A 121212 1A1A1A 1F1F1F 242424 292929 2E2E2E 333333 404040 4D4D4D'],
+ ['Red',STEPS,'FFEEEB FFBBB0 FF8575 FD5B4B F51412 BC0011 8F000A 650005 3D0002 1A0000 010000'],
+ ['Orange',STEPS,'FFF5EE FFE1CB FFC6A9 FFB086 FF8131 FF7038 BD4420 8B381A 561A0C 270903 020000'],
+ ['Yellow',STEPS,'FFFCF1 FEF4C4 FDEA93 FCE36D FCDC36 F8BB00 BE8E00 876400 543D00 261A00 020100'],
+ ['Green',STEPS,'F6FDF1 DAF7C7 BDF09C AAEB7C 96E656 37D247 28A034 197122 0C4612 031E04 000200'],
+ ['Teal',STEPS,'F2FCF5 C9F2D6 9DE7B7 7CE0A3 55D88E 4CC69E 389778 256A54 144132 051C14 000101'],
+ ['Blue',STEPS,'ECF5FF B4D8FD 79B9F9 4EA4F5 008EF0 0D5CDF 0744AA 032E79 011A4A 000721 000002'],
+ ['Violet',STEPS,'F7F8FF DFE2FF C8CCFF B9BDFF B69EFF A787FF 7F66C3 59478B 362A56 160F27 010102'],
+ ['Pink',STEPS,'FFF4F9 FFD3E7 FFB1D5 FF9ACA FF82BE F76897 BD4E72 863550 531E30 250912 020001']];
+const NAME={};for(const [f,st,hx] of PAL)if(hx)hx.split(' ').forEach((h,k)=>NAME['#'+h.toLowerCase()]=f+' '+st[k]);
+const RK='iconmorph.recent';let recent=[];try{recent=JSON.parse(localStorage.getItem(RK)||'[]').slice(0,11)}catch(e){}
+const pop=document.getElementById('clib'),body=document.getElementById('clibBody'),hex=document.getElementById('clibHex'),sw=document.getElementById('clibSw');
+let target=null;
+const norm=v=>{v=String(v||'').trim().replace(/^#?/,'#').toLowerCase();if(/^#[0-9a-f]{3}$/.test(v))v='#'+[...v.slice(1)].map(c=>c+c).join('');return /^#[0-9a-f]{6}$/.test(v)?v:null};
+const label=h=>(NAME[h]?NAME[h]+' · ':'')+h.toUpperCase();
+function render(){
+  const cur=target?target.value.toLowerCase():'';
+  body.innerHTML=PAL.map(([f,st,hx])=>{const list=hx?hx.split(' ').map(h=>'#'+h.toLowerCase()):recent;if(!list.length)return '';
+    return `<div class="clib-fam"><span>${f}</span><div class="clib-row">${list.map(h=>`<button style="background:${h}" data-c="${h}" aria-label="${label(h)}" title="${label(h)}" aria-pressed="${h===cur}"></button>`).join('')}</div></div>`}).join('')+'<div class="clib-tip" id="clibTip"></div>';
+  sw.style.background=cur;if(document.activeElement!==hex)hex.value=cur.toUpperCase();
+}
+function place(){
+  const r=target.getBoundingClientRect(),W=pop.offsetWidth,H=pop.offsetHeight,vw=innerWidth,vh=innerHeight;
+  let x=r.right+8;if(x+W>vw-8)x=r.left-W-8;if(x<8)x=Math.max(8,Math.min(vw-W-8,r.left));
+  let y=r.top-12;if(y+H>vh-8)y=vh-H-8;if(y<8)y=8;pop.style.left=x+'px';pop.style.top=y+'px';
+}
+function open(inp){target=inp;pop.hidden=false;render();place();const on=body.querySelector('[aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest'});}
+function close(){if(pop.hidden)return;pop.hidden=true;if(target)target.focus({preventScroll:true});target=null}
+function apply(h,keep){if(!target)return;target.value=h;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));
+  if(keep!==false){recent=[h,...recent.filter(x=>x!==h)].slice(0,11);try{localStorage.setItem(RK,JSON.stringify(recent))}catch(e){}}
+  if(target&&target.isConnected)render();else close()}
+/* every colour input in the page, including ones added later (ramp stops, style mix rows) */
+document.addEventListener('click',e=>{const inp=e.target.closest&&e.target.closest('input[type=color]');if(!inp||inp.dataset.native)return;e.preventDefault();if(target===inp&&!pop.hidden){close();return}open(inp)},true);
+document.addEventListener('pointerdown',e=>{if(pop.hidden)return;if(pop.contains(e.target)||e.target===target)return;close()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){e.stopPropagation();close()}},true);
+addEventListener('resize',()=>{if(!pop.hidden&&target)place()});
+document.addEventListener('scroll',()=>{if(!pop.hidden&&target){if(!target.isConnected)close();else place()}},true);
+body.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)apply(b.dataset.c)});
+body.addEventListener('mouseover',e=>{const b=e.target.closest('[data-c]'),t=document.getElementById('clibTip');if(t)t.textContent=b?label(b.dataset.c):''});
+hex.addEventListener('input',()=>{const h=norm(hex.value);if(h)apply(h,false)});
+hex.addEventListener('change',()=>{const h=norm(hex.value);if(h)apply(h);else render()});
+document.getElementById('clibX').onclick=close;
+document.getElementById('clibMore').onclick=()=>{const t=target;if(!t)return;pop.hidden=true;target=null;t.dataset.native='1';
+  const done=()=>{delete t.dataset.native;const h=norm(t.value);if(h){recent=[h,...recent.filter(x=>x!==h)].slice(0,11);try{localStorage.setItem(RK,JSON.stringify(recent))}catch(e){}}};
+  t.addEventListener('change',done,{once:true});try{t.showPicker()}catch(e){t.click()}setTimeout(()=>{if(t.dataset.native&&document.activeElement!==t)delete t.dataset.native},4000)};
+}
+</script>
 </body>
 </html>
