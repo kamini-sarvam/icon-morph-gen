@@ -9,6 +9,8 @@ A dot-matrix icon tool. Pick filled or line icons, or upload your own, and watch
 - 3D view compass on the stage and view presets (front, back, left, right, top, bottom, iso), with X, Y and Z angle controls
 - Pause and play any time (P), light and dark mode, and Copy as SVG or PNG
 - Halftone effects: halftone size, stipple, ordered dither, grain, wave, ripple rings, line screen; colour ramps from the Sarvam palette
+- Three separate controls: Grid (how many spots), Dot density (how many spots get a dot) and Dot size, down to fine particles
+- 3D light you can aim (direction, height, shadow); colours follow the light
 - Filled or line icons for any dot style, switched in the source panel
 - Add your own dot style by pasting or uploading an SVG
 - Templates: click a template to edit its text and colours, remove elements, resize the icon and headline, and download each one as PNG
