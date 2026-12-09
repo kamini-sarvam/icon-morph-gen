@@ -13,7 +13,7 @@ A dot-matrix icon tool. Pick filled or line icons, or upload your own, and watch
 - 3D light you can aim (direction, height, shadow); colours follow the light
 - Filled or line icons for any dot style, switched in the source panel
 - Add your own dot style by pasting or uploading an SVG
-- Templates: click a template to edit its text and colours, remove elements, resize the icon and headline, and download each one as PNG
+- Templates: click a template to edit its text and colours, remove elements, drag and freely scale the icon, resize the headline, and download each one as PNG
 - Templates: switch the source panel to Templates to see the live icon in Tatva templates (dot empty state, social post, YouTube thumbnail, email), tinted to each template or in your own colours
 - Refine smooths the dots into a solid shape; progressive layer blur packs or scatters dots between two points on the stage
 - Upload, drag in or paste images and SVG code

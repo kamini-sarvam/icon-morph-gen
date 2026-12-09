@@ -445,14 +445,14 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 .es.lt{background:var(--t-lbg);color:var(--t-link);--i:var(--t-link);--a:var(--t-lacc);--ai:var(--t-lacc-ink)}
 .es.dk{background:var(--t-dbg);color:var(--t-dink);--i:var(--t-dink);--a:var(--t-dacc);--ai:var(--t-dacc-ink)}
 .es-h{align-self:stretch;text-align:left;font-size:max(9px,2.3cqw);padding:2.2cqw 0;border-bottom:1px solid color-mix(in srgb,var(--i) 12%,transparent);opacity:.85}
-.es .tc{width:min(100%,calc(56% * var(--t-artsc,1)));aspect-ratio:1;margin:3cqw 0 1cqw}
+.es .tc{width:56%;aspect-ratio:1;margin:3cqw 0 1cqw}
 .es h4{margin:0;font-size:max(11px,calc(3cqw * var(--t-hlsc,1)));font-weight:500}.es p{margin:1cqw 0 3cqw;font-size:max(9px,2.2cqw);line-height:1.4;opacity:.7;max-width:34cqw}
 .es .b1{background:var(--a);border-color:var(--a);color:var(--ai)}.es .b2{border-color:color-mix(in srgb,var(--i) 18%,transparent)}
 /* 07 social, 08 youtube */
 .t-so,.t-yt{position:relative;border-radius:12px;overflow:hidden;color:var(--t-ink);padding:4cqw;background:var(--t-bg)}
 .t-so{aspect-ratio:1}.t-yt{aspect-ratio:16/9}
-.t-so .tc,.t-yt .tc{position:absolute;right:2cqw;top:8cqw;width:calc(62% * var(--t-artsc,1));aspect-ratio:1}
-.t-yt .tc{width:calc(50% * var(--t-artsc,1));top:4cqw;right:3cqw}
+.t-so .tc,.t-yt .tc{position:absolute;right:2cqw;top:8cqw;width:62%;aspect-ratio:1}
+.t-yt .tc{width:50%;top:4cqw;right:3cqw}
 .t-so .t-hl,.t-yt .t-hl{position:absolute;left:4cqw;bottom:12cqw;max-width:70%}
 .t-so .wm,.t-yt .wm{position:absolute;left:4cqw;bottom:4cqw}
 .t-yt .t-hl{bottom:11cqw;font-size:calc(6cqw * var(--t-hlsc,1))}.t-yt .wm{font-size:4.4cqw}
@@ -463,8 +463,12 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 .t-em h4{margin:6cqw 0 2cqw;font:400 calc(6.4cqw * var(--t-hlsc,1))/1.08 var(--font);letter-spacing:-.03em}
 .t-em p{margin:0 0 3.5cqw;font-size:max(10px,2.6cqw);line-height:1.5;color:var(--t-muted)}
 .t-em .btns{justify-content:flex-start}.t-em .b1{background:var(--t-btn);border-color:var(--t-btn);color:var(--t-btnink)}.t-em .b2{border-color:color-mix(in srgb,var(--t-ink) 15%,transparent);background:#fff;color:#1c1c1c}
-.em-hero{margin-top:5cqw;border-radius:8px;background:var(--t-hero);display:flex;justify-content:center;padding:3cqw 0;overflow:hidden}
-.em-hero .tc{width:min(100%,calc(48% * var(--t-artsc,1)));aspect-ratio:1}
+.em-hero{margin-top:5cqw;border-radius:8px;background:var(--t-hero);display:flex;justify-content:center;padding:3cqw 0}
+.em-hero .tc{width:48%;aspect-ratio:1}
+.tcard .tc{transform:translate(calc(var(--t-ax,0) * 1cqw),calc(var(--t-ay,0) * 1cqw)) scale(var(--t-artsc,1));transform-origin:50% 50%}
+.t-es,.t-so,.t-yt,.t-em{overflow:hidden}
+.tf.on .tcard .tc{cursor:move;outline:1px dashed #92b2ffaa;outline-offset:-1px;touch-action:none}
+.tsc{position:fixed;z-index:41;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:3px;background:#fff;border:2px solid #92b2ff;box-shadow:0 1px 4px #0006;cursor:nwse-resize;padding:0;touch-action:none}
 .em-ft{margin-top:5cqw;padding-top:3cqw;border-top:1px solid color-mix(in srgb,var(--t-ink) 10%,transparent);font-size:max(9px,2cqw);color:color-mix(in srgb,var(--t-ink) 50%,transparent)}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="gooB" stdDeviation="3"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -9"/></filter></svg>
@@ -1172,7 +1176,7 @@ stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercance
 $('#bNums').onclick=()=>{S.nums=!S.nums;save();syncUI()};
 /* ---------- templates: the live icon placed into Tatva templates (10 empty state, 07 social, 08 YouTube, 05 email) ---------- */
 let tplNeed=true,tplLast=0,TPLS=[],tSel=null;const tmC=document.createElement('canvas'),tmG=tmC.getContext('2d');
-function setSrcView(v){S.srcv=v;save();for(const b of $$('[data-src]'))b.setAttribute('aria-pressed',b.dataset.src===v);
+function setSrcView(v){requestAnimationFrame(()=>{if(typeof tscPlace==='function')tscPlace()});S.srcv=v;save();for(const b of $$('[data-src]'))b.setAttribute('aria-pressed',b.dataset.src===v);
   $('#sheet').hidden=v==='tpl';$('#tpl').hidden=v!=='tpl';$('#bNums').hidden=v==='tpl';$('#bTcol').hidden=v!=='tpl';$('#lyLbl').hidden=v==='tpl';$('#lnSeg').hidden=v==='tpl';lnUI();
   $('#bTcol').textContent=S.tcol?'Use my colours':'Use template colours';tplNeed=true;tplNames()}
 $$('[data-src]').forEach(b=>b.onclick=()=>setSrcView(b.dataset.src));
@@ -1191,7 +1195,7 @@ const TPL_DEF={
 const KL={lbg:'Light background',link:'Light text',ldot:'Light dots',lacc:'Light button',dbg:'Dark background',dink:'Dark text',ddot:'Dark dots',dacc:'Dark button',bg:'Background',ink:'Text',accent:'Accent text',dot:'Dots',dot2:'Dot highlight',muted:'Body text',btn:'Button',btnink:'Button text',hero:'Image panel'};
 const TORD=['es','so','yt','em'];
 if(!S.tplc||typeof S.tplc!=='object')S.tplc={};
-const tcfg=id=>{const d=TPL_DEF[id],o=S.tplc[id]||{};return {f:{...d.f,...(o.f||{})},k:{...d.k,...(o.k||{})},hide:{...(o.hide||{})},sc:{art:1,hl:1,...(o.sc||{})}}};
+const tcfg=id=>{const d=TPL_DEF[id],o=S.tplc[id]||{};return {f:{...d.f,...(o.f||{})},k:{...d.k,...(o.k||{})},hide:{...(o.hide||{})},sc:{art:1,hl:1,...(o.sc||{})},pos:{x:0,y:0,...(o.pos||{})}}};
 const TEL={es:['hdr','art','title','body','b1','b2'],so:['label','tag','art','title','accent','wm'],yt:['label','ep','art','title','accent','wm','dur'],em:['wm','title','body','b1','b2','art','foot']};
 const ELN={hdr:'Header',art:'Icon',title:'Headline',body:'Body text',b1:'Main button',b2:'Second button',label:'Top label',tag:'Top right tag',accent:'Accent line',wm:'Wordmark',ep:'Episode',dur:'Duration badge',foot:'Footer'};
 const tset=(id,part,key,v)=>{const o=S.tplc[id]||(S.tplc[id]={});(o[part]||(o[part]={}))[key]=v;save()};
@@ -1200,7 +1204,7 @@ const titleC=n=>n.replace(/\b\w/g,c=>c.toUpperCase());
 const tfill=t=>{const n=iconName();return String(t).split('{icon}').join(n).split('{Icon}').join(titleC(n)).split('{ICON}').join(n.toUpperCase())};
 const tunfill=t=>{const n=iconName();if(n.length<3)return String(t);const re=x=>new RegExp('\\b'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','g');return String(t).replace(re(n.toUpperCase()),'{ICON}').replace(re(titleC(n)),'{Icon}').replace(re(n),'{icon}')};
 const onInk=c=>lum(c)>.55?'#1c1c1c':'#ffffff';
-const tvars=c=>Object.entries(c.k).map(([k,v])=>`--t-${k}:${v}`).join(';')+`;--t-artsc:${c.sc.art};--t-hlsc:${c.sc.hl}`+(c.k.lacc?`;--t-lacc-ink:${onInk(c.k.lacc)};--t-dacc-ink:${onInk(c.k.dacc)}`:'');
+const tvars=c=>Object.entries(c.k).map(([k,v])=>`--t-${k}:${v}`).join(';')+`;--t-artsc:${c.sc.art};--t-hlsc:${c.sc.hl};--t-ax:${c.pos.x};--t-ay:${c.pos.y}`+(c.k.lacc?`;--t-lacc-ink:${onInk(c.k.lacc)};--t-dacc-ink:${onInk(c.k.dacc)}`:'');
 const fe=(k,c,tag='span',cls='')=>`<${tag} class="ed ${cls}" data-f="${k}" spellcheck="false">${esc(tfill(c.f[k]))}</${tag}>`;
 const TB={
   es:c=>`<div class="t-es">${['lt','dk'].map(sd=>`<div class="es ${sd}">${fe('hdr',c,'div','es-h')}<canvas class="tc" data-el="art" data-c1="${sd==='lt'?'ldot':'ddot'}" data-c2="${sd==='lt'?'lacc':'dacc'}"></canvas>${fe('title',c,'h4')}${fe('body',c,'p')}<div class="btns">${fe('b1',c,'span','b1')}${fe('b2',c,'span','b2')}</div></div>`).join('')}</div>`,
@@ -1211,19 +1215,19 @@ function tplFig(id){const d=TPL_DEF[id],c=tcfg(id);
   return `<figure class="tf" data-t="${id}" style="${tvars(c)}"><figcaption><b>${d.n}</b>${d.name}<small>${d.sub}</small><button class="tdl" data-tdl="${id}" title="Download this template as PNG">PNG</button></figcaption><div class="tcard" title="Click to edit">${TB[id](c)}</div>
     <div class="ted" hidden><div class="tsh">Colours</div>${Object.keys(d.k).map(k=>`<label class="tcl"><input type="color" data-tk="${k}" value="${toHex(c.k[k])}"><span>${KL[k]}</span></label>`).join('')}
       <div class="tsh">Elements <small>Untick to remove, or hover an element and press ×</small></div>${TEL[id].map(k=>`<label class="tly"><input type="checkbox" data-th="${k}"${c.hide[k]?'':' checked'}> ${ELN[k]}</label>`).join('')}
-      <div class="tsh">Size</div><label class="tsz"><span>Icon</span><input type="range" data-ts="art" min=".4" max="1.6" step=".05" value="${c.sc.art}"><output>${Math.round(c.sc.art*100)}%</output></label><label class="tsz"><span>Headline</span><input type="range" data-ts="hl" min=".5" max="1.5" step=".05" value="${c.sc.hl}"><output>${Math.round(c.sc.hl*100)}%</output></label>
-      <p class="note">Click any text on the template to change it. Use {icon} for the icon's name. <button class="lnk" data-treset>Reset this template</button></p></div></figure>`}
+      <div class="tsh">Size</div><label class="tsz"><span>Icon</span><input type="range" data-ts="art" min=".1" max="5" step=".05" value="${c.sc.art}"><output>${Math.round(c.sc.art*100)}%</output></label><label class="tsz"><span>Headline</span><input type="range" data-ts="hl" min=".5" max="1.5" step=".05" value="${c.sc.hl}"><output>${Math.round(c.sc.hl*100)}%</output></label>
+      <p class="note">Drag the icon to move it anywhere. Drag its corner square to scale it, or pinch on a trackpad. <button class="lnk" data-tcenter>Put the icon back</button></p><p class="note">Click any text on the template to change it. Use {icon} for the icon's name. <button class="lnk" data-treset>Reset this template</button></p></div></figure>`}
 function tplHide(fig){const c=tcfg(fig.dataset.t);for(const e of fig.querySelectorAll('.tcard [data-el], .tcard .ed'))e.classList.toggle('gone',!!c.hide[e.dataset.el||e.dataset.f])}
 function buildTpl(){$('#tpl').innerHTML=TORD.map(tplFig).join('');$$('#tpl .tf').forEach(tplHide);TPLS=$$('#tpl canvas.tc');tplSel(tSel);tplNeed=true}
-function tplSel(id){tSel=id;tdel.hidden=true;for(const f of $$('#tpl .tf')){const on=f.dataset.t===id;f.classList.toggle('on',on);f.querySelector('.ted').hidden=!on;
+function tplSel(id){tSel=id;tdel.hidden=true;requestAnimationFrame(tscPlace);for(const f of $$('#tpl .tf')){const on=f.dataset.t===id;f.classList.toggle('on',on);f.querySelector('.ted').hidden=!on;
   for(const e of f.querySelectorAll('.ed'))if(on)e.setAttribute('contenteditable','plaintext-only');else e.removeAttribute('contenteditable')}}
 const tplEl=$('#tpl');
 tplEl.addEventListener('click',e=>{if(e.target.closest('[data-tdl],.ted'))return;const fig=e.target.closest('.tf');if(!fig)return;
   if(e.target.closest('figcaption')){tplSel(tSel===fig.dataset.t?null:fig.dataset.t);return}if(tSel!==fig.dataset.t){tplSel(fig.dataset.t);const ed=e.target.closest('.ed');if(ed)ed.focus()}});
 tplEl.addEventListener('input',e=>{const fig=e.target.closest('.tf');if(!fig)return;const id=fig.dataset.t;
   if(e.target.matches('[data-tk]')){tset(id,'k',e.target.dataset.tk,e.target.value);fig.style.cssText=tvars(tcfg(id));tplNeed=true;return}
-  if(e.target.matches('[data-th]')){tset(id,'hide',e.target.dataset.th,!e.target.checked);tplHide(fig);tplNeed=true;return}
-  if(e.target.matches('[data-ts]')){tset(id,'sc',e.target.dataset.ts,+e.target.value);e.target.nextElementSibling.textContent=Math.round(e.target.value*100)+'%';fig.style.cssText=tvars(tcfg(id));tplNeed=true;return}
+  if(e.target.matches('[data-th]')){tset(id,'hide',e.target.dataset.th,!e.target.checked);tplHide(fig);tplNeed=true;tscPlace();return}
+  if(e.target.matches('[data-ts]')){tset(id,'sc',e.target.dataset.ts,+e.target.value);e.target.nextElementSibling.textContent=Math.round(e.target.value*100)+'%';fig.style.cssText=tvars(tcfg(id));tplNeed=true;tscPlace();return}
   const ed=e.target.closest('.ed');if(!ed)return;const k=ed.dataset.f;tset(id,'f',k,tunfill(ed.textContent));for(const o of fig.querySelectorAll(`.ed[data-f="${k}"]`))if(o!==ed)o.textContent=ed.textContent});
 /* hover an element of the selected template to get a × that removes it */
 const tdel=document.createElement('button');tdel.className='tdel';tdel.type='button';tdel.textContent='×';tdel.hidden=true;document.body.append(tdel);let tdelT=null;
@@ -1232,16 +1236,37 @@ tplEl.addEventListener('mouseover',e=>{const fig=e.target.closest('.tf.on'),el=f
   tdel.title=tdel.ariaLabel='Remove '+ELN[k];tdel.hidden=false});
 tplEl.addEventListener('mouseleave',e=>{if(e.relatedTarget!==tdel)tdel.hidden=true});
 tdel.addEventListener('mouseleave',e=>{if(!tplEl.contains(e.relatedTarget))tdel.hidden=true});
-tplEl.addEventListener('scroll',()=>{tdel.hidden=true});
+tplEl.addEventListener('scroll',()=>{tdel.hidden=true;tscPlace()});
+/* free move and scale of the icon: offsets are in % of the template's width, so they hold at any panel size and in the PNG */
+const tsc=document.createElement('button');tsc.className='tsc';tsc.type='button';tsc.title='Drag to scale the icon';tsc.hidden=true;document.body.append(tsc);
+const tArt=fig=>[...fig.querySelectorAll('.tcard canvas.tc')].find(c=>c.offsetParent);
+function tscPlace(){const fig=tSel&&$(`#tpl .tf[data-t="${tSel}"]`),c=fig&&!tcfg(tSel).hide.art&&tArt(fig);if(!c||$('#tpl').hidden){tsc.hidden=true;return}
+  const r=c.getBoundingClientRect(),t=tplEl.getBoundingClientRect();tsc.hidden=r.bottom<t.top||r.top>t.bottom;tsc.style.left=Math.round(Math.min(t.right-8,r.right))+'px';tsc.style.top=Math.round(Math.max(t.top+8,Math.min(t.bottom-8,r.bottom)))+'px'}
+function tApply(fig){const id=fig.dataset.t,c=tcfg(id);fig.style.cssText=tvars(c);const sl=fig.querySelector('[data-ts="art"]');if(sl){sl.value=c.sc.art;sl.nextElementSibling.textContent=Math.round(c.sc.art*100)+'%'}tplNeed=true;tscPlace()}
+let tDrag=null;
+tplEl.addEventListener('pointerdown',e=>{const c=e.target.closest('.tf.on .tcard canvas.tc');if(!c)return;e.preventDefault();const fig=c.closest('.tf'),p=tcfg(fig.dataset.t).pos;
+  tDrag={fig,mode:'move',x:e.clientX,y:e.clientY,px:p.x,py:p.y,u:fig.clientWidth/100};c.setPointerCapture(e.pointerId);tdel.hidden=true});
+tsc.addEventListener('pointerdown',e=>{const fig=$(`#tpl .tf[data-t="${tSel}"]`),c=fig&&tArt(fig);if(!c)return;e.preventDefault();const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  tDrag={fig,mode:'scale',cx,cy,d0:Math.hypot(e.clientX-cx,e.clientY-cy)||1,s0:tcfg(tSel).sc.art};tsc.setPointerCapture(e.pointerId)});
+const tMove=e=>{if(!tDrag)return;const id=tDrag.fig.dataset.t,o=S.tplc[id]||(S.tplc[id]={});
+  if(tDrag.mode==='move')o.pos={x:+(tDrag.px+(e.clientX-tDrag.x)/tDrag.u).toFixed(2),y:+(tDrag.py+(e.clientY-tDrag.y)/tDrag.u).toFixed(2)};
+  else (o.sc||(o.sc={})).art=+Math.max(.05,Math.min(10,tDrag.s0*Math.hypot(e.clientX-tDrag.cx,e.clientY-tDrag.cy)/tDrag.d0)).toFixed(3);
+  tApply(tDrag.fig)};
+const tUp=()=>{if(tDrag){tDrag=null;save()}};
+for(const el of [tplEl,tsc]){el.addEventListener('pointermove',tMove);el.addEventListener('pointerup',tUp);el.addEventListener('pointercancel',tUp)}
+tplEl.addEventListener('wheel',e=>{const c=e.target.closest('.tf.on .tcard canvas.tc');if(!c||!e.ctrlKey)return;e.preventDefault();const fig=c.closest('.tf'),id=fig.dataset.t;
+  tset(id,'sc','art',+Math.max(.05,Math.min(10,tcfg(id).sc.art*Math.exp(-e.deltaY*.01))).toFixed(3));tApply(fig)},{passive:false});
+tplEl.addEventListener('click',e=>{const b=e.target.closest('[data-tcenter]');if(!b)return;const fig=b.closest('.tf'),o=S.tplc[fig.dataset.t]||{};delete o.pos;if(o.sc)delete o.sc.art;save();tApply(fig)});
+addEventListener('resize',tscPlace);
 tdel.addEventListener('click',()=>{if(!tdelT)return;const {fig,k}=tdelT,id=fig.dataset.t;tset(id,'hide',k,true);tplHide(fig);const cb=fig.querySelector(`[data-th="${k}"]`);if(cb)cb.checked=false;tdel.hidden=true;tplNeed=true;toast(`Removed ${ELN[k].toLowerCase()}. Tick it under Elements to bring it back.`)});
 tplEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.ed')){e.preventDefault();e.target.blur()}});
 tplEl.addEventListener('click',e=>{const b=e.target.closest('[data-treset]');if(!b)return;const id=b.closest('.tf').dataset.t;delete S.tplc[id];save();buildTpl();toast('Template reset.')});
 function tplNames(){for(const f of $$('#tpl .tf')){const c=tcfg(f.dataset.t);for(const e of f.querySelectorAll('.ed'))if(e!==document.activeElement)e.textContent=tfill(c.f[e.dataset.f])}}
 /* draw the live view once on a clear square, then tint a copy into each template (source-in keeps the dots, swaps their colour) */
 function drawTpl(T){
-  const d=devicePixelRatio||1,sz=Math.round(Math.min(900,Math.max(...TPLS.map(c=>Math.max(c.clientWidth,c.clientHeight)))*d))||300;
+  const d=devicePixelRatio||1,SC=c=>Math.min(4,Math.max(1,c.getBoundingClientRect().width/(c.clientWidth||1))),sz=Math.round(Math.min(1400,Math.max(...TPLS.map(c=>Math.max(c.clientWidth,c.clientHeight)*SC(c)))*d))||300;
   if(tmC.width!==sz){tmC.width=tmC.height=sz}render(tmG,sz,sz,T,true);const CF={};
-  for(const c of TPLS){const w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(!w||!h)continue;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  for(const c of TPLS){const k=SC(c),w=Math.round(c.clientWidth*d*k),h=Math.round(c.clientHeight*d*k);if(!w||!h)continue;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
     const id=c.closest('.tf').dataset.t,K=(CF[id]||(CF[id]=tcfg(id))).k,g=c.getContext('2d'),s=Math.min(w,h);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.drawImage(tmC,(w-s)/2,(h-s)/2,s,s);
     if(S.tcol){g.globalCompositeOperation='source-in';const gr=g.createLinearGradient(0,0,w,h),c1=K[c.dataset.c1],c2=K[c.dataset.c2]||c1;gr.addColorStop(0,c1);gr.addColorStop(.55,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}}
 }
@@ -1263,36 +1288,37 @@ const TT={
     [[0,K.lbg,K.link,K.ldot,K.lacc],[800,K.dbg,K.dink,K.ddot,K.dacc]].forEach(([x0,bg,ink,dt,acc])=>{
       g.fillStyle=bg;g.fillRect(x0,0,800,Ht);
       if(!H('hdr')){g.fillStyle=ink;g.font=FT(24);g.globalAlpha=.85;g.fillText(F('hdr'),x0+40,52);g.globalAlpha=1;g.fillStyle=hexA(ink,.12);g.fillRect(x0+40,84,720,2)}
-      if(!H('art')){const z=Math.min(720,460*sa);art(g,x0+400-z/2,340-z/2,z,dt,acc)}
       g.fillStyle=ink;g.textAlign='center';if(!H('title')){g.font=FT(Math.round(38*sh),500);g.fillText(F('title'),x0+400,650)}
       if(!H('body')){g.font=FT(24);g.globalAlpha=.7;wrapT(g,F('body'),540).forEach((l,k)=>g.fillText(l,x0+400,700+k*34));g.globalAlpha=1}g.textAlign='left';
-      const bs=btnRow(H,F,[['b1',{fill:acc,ink:onInk(acc)}],['b2',{line:hexA(ink,.18),ink}]]);if(bs.length)pill(g,x0+400,800,bs.map(b=>b[0]),FT(24,500),56,bs.map(b=>b[1]),14)});
+      const bs=btnRow(H,F,[['b1',{fill:acc,ink:onInk(acc)}],['b2',{line:hexA(ink,.18),ink}]]);if(bs.length)pill(g,x0+400,800,bs.map(b=>b[0]),FT(24,500),56,bs.map(b=>b[1]),14);
+      if(!H('art')){const z=448*sa;g.save();g.beginPath();g.rect(x0,0,800,Ht);g.clip();art(g,x0+400-z/2+C.pos.x*16,346-z/2+C.pos.y*16,z,dt,acc);g.restore()}});
     return c},
   so(){const W=1080,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d'),C=tcfg('so'),F=k=>tfill(C.f[k]),K=C.k,H=k=>!!C.hide[k],sa=C.sc.art,sh=C.sc.hl;
     g.fillStyle=K.bg;g.fillRect(0,0,W,W);g.fillStyle=K.ink;g.globalAlpha=.6;g.font=FT(20,500,1);if(!H('label'))tracked(g,F('label').toUpperCase(),64,82,3);if(!H('tag'))tracked(g,F('tag').toUpperCase(),W-64,82,3,'right');
     if(!H('label')||!H('tag')){g.globalAlpha=.12;g.fillRect(64,108,W-128,2)}g.globalAlpha=1;
-    if(!H('art')){const z=660*sa;art(g,W-40-z,120,z,K.dot,K.dot2)}
+    if(!H('art')){const z=670*sa;art(g,W-22-335-z/2+C.pos.x*10.8,86+335-z/2+C.pos.y*10.8,z,K.dot,K.dot2)}
     g.fillStyle=K.ink;let base=W-70;if(!H('wm')){g.font=FT(64,700);g.fillText(F('wm'),64,base)}else base=W+10;
     const fs=Math.round(78*sh),lh=Math.round(fs*1.08);g.font=FT(fs);const ls=H('title')?[]:wrapT(g,F('title'),780),la=H('accent')?[]:wrapT(g,F('accent'),780);let y=base-120-(ls.length+la.length-1)*lh;
     ls.forEach(l=>{g.fillText(l,64,y);y+=lh});g.fillStyle=K.accent;la.forEach(l=>{g.fillText(l,64,y);y+=lh});return c},
   yt(){const W=1280,Ht=720,c=document.createElement('canvas');c.width=W;c.height=Ht;const g=c.getContext('2d'),C=tcfg('yt'),F=k=>tfill(C.f[k]),K=C.k,H=k=>!!C.hide[k],sa=C.sc.art,sh=C.sc.hl;
     g.fillStyle=K.bg;g.fillRect(0,0,W,Ht);g.fillStyle=K.ink;g.globalAlpha=.6;g.font=FT(18,500,1);if(!H('label'))tracked(g,F('label').toUpperCase(),52,64,3);if(!H('ep'))tracked(g,F('ep').toUpperCase(),W-52,64,3,'right');
     if(!H('label')||!H('ep')){g.globalAlpha=.12;g.fillRect(52,86,W-104,2)}g.globalAlpha=1;
-    if(!H('art')){const z=620*sa;art(g,W-20-z,60,z,K.dot,K.dot2)}
+    if(!H('art')){const z=640*sa;art(g,W-38-320-z/2+C.pos.x*12.8,51+320-z/2+C.pos.y*12.8,z,K.dot,K.dot2)}
     g.fillStyle=K.ink;let base=Ht-56;if(!H('wm')){g.font=FT(54,700);g.fillText(F('wm'),52,base)}else base=Ht+30;
     const fs=Math.round(72*sh),lh=Math.round(fs*1.08);g.font=FT(fs);const ls=H('title')?[]:wrapT(g,F('title'),780),la=H('accent')?[]:wrapT(g,F('accent'),780);let y=base-104-(ls.length+la.length-1)*lh;
     ls.forEach(l=>{g.fillText(l,52,y);y+=lh});g.fillStyle=K.accent;la.forEach(l=>{g.fillText(l,52,y);y+=lh});
     const du=F('dur');if(du&&!H('dur')){g.font=FT(22,500);const dw=g.measureText(du).width+20;g.fillStyle='#000000cc';g.beginPath();g.roundRect(W-24-dw,Ht-24-36,dw,36,6);g.fill();g.fillStyle='#fff';g.fillText(du,W-24-dw+10,Ht-24-11)}return c},
   em(){const W=1200,P=96,C=tcfg('em'),F=k=>tfill(C.f[k]),K=C.k,H=k=>!!C.hide[k],sa=C.sc.art,sh=C.sc.hl,c=document.createElement('canvas');c.width=W;c.height=1700;const g=c.getContext('2d');
     const fs=Math.round(80*sh),lh=Math.round(fs*1.1);g.font=FT(fs);const hl=H('title')?[]:wrapT(g,F('title'),W-2*P);g.font=FT(30);const para=H('body')?[]:wrapT(g,F('body'),W-2*P);
-    const bs=btnRow(H,F,[['b1',{fill:K.btn,ink:K.btnink}],['b2',{fill:'#fff',line:hexA(K.ink,.15),ink:'#1c1c1c'}]]),heroH=Math.round(620*Math.max(1,sa*.9));
+    const bs=btnRow(H,F,[['b1',{fill:K.btn,ink:K.btnink}],['b2',{fill:'#fff',line:hexA(K.ink,.15),ink:'#1c1c1c'}]]),heroH=620;let artAt=null;
     const Ht=P+(H('wm')?0:164)+hl.length*lh+20+para.length*46+24+(bs.length?64+70:0)+(H('art')?0:heroH+70)+(H('foot')?0:90)+P*.4;c.height=Math.round(Ht);
     g.fillStyle=K.bg;g.fillRect(0,0,W,c.height);g.fillStyle='#00000008';for(let x=0;x<W;x+=48)g.fillRect(x,0,1,c.height);for(let y=0;y<c.height;y+=48)g.fillRect(0,y,W,1);
     let y=P;if(!H('wm')){g.fillStyle=K.ink;g.font=FT(48,700);g.fillText(F('wm'),P,y+44);y+=164}else y+=fs*.8;
     g.fillStyle=K.ink;g.font=FT(fs);hl.forEach(l=>{g.fillText(l,P,y);y+=lh});y+=10;g.fillStyle=K.muted;g.font=FT(30);para.forEach(l=>{g.fillText(l,P,y);y+=46});y+=24;
     if(bs.length){pill(g,P,y,bs.map(b=>b[0]),FT(26,500),64,bs.map(b=>b[1]),16,'left');y+=64+70}
-    if(!H('art')){g.fillStyle=K.hero;g.beginPath();g.roundRect(P,y,W-2*P,heroH,16);g.fill();const z=Math.min(heroH-40,560*sa);art(g,W/2-z/2,y+(heroH-z)/2,z,K.dot,K.dot2);y+=heroH+70}
-    if(!H('foot')){g.fillStyle=hexA(K.ink,.1);g.fillRect(P,y,W-2*P,2);g.fillStyle=hexA(K.ink,.5);g.font=FT(22);g.fillText(F('foot'),P,y+50)}return c}};
+    if(!H('art')){g.fillStyle=K.hero;g.beginPath();g.roundRect(P,y,W-2*P,heroH,16);g.fill();artAt=y+heroH/2;y+=heroH+70}
+    if(!H('foot')){g.fillStyle=hexA(K.ink,.1);g.fillRect(P,y,W-2*P,2);g.fillStyle=hexA(K.ink,.5);g.font=FT(22);g.fillText(F('foot'),P,y+50)}
+    if(artAt!=null){const z=520*sa;art(g,W/2-z/2+C.pos.x*12,artAt-z/2+C.pos.y*12,z,K.dot,K.dot2)}return c}};
 const TNM={es:'empty-state',so:'social-post',yt:'youtube-thumbnail',em:'email'};
 $('#tpl').addEventListener('click',async e=>{const b=e.target.closest('[data-tdl]');if(!b)return;b.disabled=true;
   try{await Promise.all([document.fonts.load(FT(40,400)),document.fonts.load(FT(40,500)),document.fonts.load(FT(40,700)),document.fonts.load(FT(20,500,1))]);
