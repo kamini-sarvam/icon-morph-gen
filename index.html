@@ -92,10 +92,19 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
     <div class="sel" id="ucolRow" hidden><span>Upload colours</span><select data-k="ucol"><option value="orig">Image's own colours</option><option value="mono">Black and white (use my colours)</option></select></div>
   </div>
   <div class="grp">
+    <div class="sel"><span>Animation</span><select data-k="anim"><option value="morph">Morph between icons</option><option value="heat">Heatmap flow (icon holds still)</option></select></div>
+    <div id="heatQuick" hidden>
+      <div class="sel"><span>Ramp</span><select data-k="dramp" id="hqRamp"></select></div>
+      <label class="rg"><span>Flow</span><output data-o="hspd"></output><input type="range" data-k="hspd" min="-1" max="1" step=".05"></label>
+      <label class="rg"><span>Bands</span><output data-o="hband"></output><input type="range" data-k="hband" min=".5" max="4" step=".25"></label>
+      <label class="rg"><span>Drift</span><output data-o="hdrift"></output><input type="range" data-k="hdrift" min="0" max="1" step=".05"></label>
+      <label class="rg"><span>Dot pulse</span><output data-o="hpulse"></output><input type="range" data-k="hpulse" min="0" max="1" step=".05"></label>
+      <p class="note">The 3D icon stays still and only the colours flow through its dots, like a thermal camera. Click any icon to switch to it. Record a WebM from Export to keep the motion.</p>
+    </div>
     <button class="big" id="bNew">New layout</button>
     <button class="big" id="bLoop">Stop morph loop</button>
     <button class="big out" id="bOnce">Morph once</button>
-    <p class="note">Click any icon to use it. <kbd>Space</kbd> loop · <kbd>N</kbd> new layout · <kbd>M</kbd> morph once · <kbd>P</kbd> pause</p>
+    <p class="note" id="morphNote">Click any icon to use it. <kbd>Space</kbd> loop · <kbd>N</kbd> new layout · <kbd>M</kbd> morph once · <kbd>P</kbd> pause</p>
     <p class="note" id="toast" role="status" aria-live="polite"></p>
   </div>
   <details class="grp" open><summary class="cap">Icon style</summary>
@@ -139,7 +148,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
     <div class="cols" id="customCols" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>Ground<input type="color" data-k="ibg"></label><label>Dots<input type="color" data-k="ifg"></label></div>
     <div id="densBox">
     <div class="sel"><span>Gradient</span><select data-k="dens"><option value="off">Off</option><option value="size">Halftone size</option><option value="stipple">Stipple scatter</option><option value="dither">Ordered dither</option><option value="grain">Grain</option><option value="wave">Wave screen</option><option value="rings">Ripple rings</option><option value="diag">Line screen</option></select></div>
-    <div class="sel"><span>Ramp</span><select data-k="dramp"><option value="auto">Auto</option><option value="orbital">Navy to green</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="bloom">Bloom</option><option value="lime">Lime</option><option value="ember">Ember</option><option value="mono">Greys</option><option value="single">Single colour</option><optgroup label="Heatmaps"><option value="colorama">Colorama</option><option value="candy">Candy glow</option><option value="thermal">Thermal</option><option value="solar">Solar flare</option></optgroup><optgroup label="From your swatches"><option value="apricot">Apricot sky</option><option value="dusk">Dusk</option><option value="gildmist">Gilded mist</option><option value="cobalt">Cobalt</option><option value="suntide">Sunrise tide</option><option value="indpeach">Indigo peach</option><option value="peri">Periwinkle</option><option value="buttersky">Butter sky</option><option value="meadow">Meadow</option><option value="limecream">Lime cream</option><option value="olivegold">Olive gold</option><option value="sageblush">Sage blush</option><option value="rose">Rose</option><option value="orchid">Orchid</option><option value="plum">Plum</option><option value="lilac">Lilac</option><option value="crimson">Crimson mist</option><option value="fig">Fig</option><option value="coral">Coral</option><option value="butter">Butter</option><option value="saffron">Saffron</option><option value="amber">Amber</option></optgroup></select></div>
+    <div class="sel"><span>Ramp</span><select data-k="dramp" id="mainRamp"><option value="auto">Auto</option><option value="orbital">Navy to green</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="bloom">Bloom</option><option value="lime">Lime</option><option value="ember">Ember</option><option value="mono">Greys</option><option value="single">Single colour</option><optgroup label="Heatmaps"><option value="colorama">Colorama</option><option value="candy">Candy glow</option><option value="thermal">Thermal</option><option value="solar">Solar flare</option></optgroup><optgroup label="From your swatches"><option value="apricot">Apricot sky</option><option value="dusk">Dusk</option><option value="gildmist">Gilded mist</option><option value="cobalt">Cobalt</option><option value="suntide">Sunrise tide</option><option value="indpeach">Indigo peach</option><option value="peri">Periwinkle</option><option value="buttersky">Butter sky</option><option value="meadow">Meadow</option><option value="limecream">Lime cream</option><option value="olivegold">Olive gold</option><option value="sageblush">Sage blush</option><option value="rose">Rose</option><option value="orchid">Orchid</option><option value="plum">Plum</option><option value="lilac">Lilac</option><option value="crimson">Crimson mist</option><option value="fig">Fig</option><option value="coral">Coral</option><option value="butter">Butter</option><option value="saffron">Saffron</option><option value="amber">Amber</option></optgroup></select></div>
     <details id="rampEd" open><summary>Edit gradient colours</summary>
       <div class="gEd" id="gEd">
         <div class="gHead"><span id="gName"></span><span class="gTag" id="gTag" hidden></span><button class="gIc" id="gFlip" title="Flip gradient" aria-label="Flip gradient">⇄</button></div>
@@ -517,7 +526,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const LS='iconmorph.v3';
 const DEF={set:'all',q:'',hold:1.2,dur:1.6,stag:.35,disp:.25,res:120,dkeep:1,lAz:315,lEl:45,dot:'circle',size:.8,path:'scan',snap:true,next:'random',n:5,mode:'paper',nums:false,ln:false,srcv:'icons',tcol:true,pat:false,lres:7,neck:.3,ibg:'#f2f2f2',ifg:'#2d2d2d',
-  dens:'size',dramp:'auto',cflow:'light',hband:1,hspd:.35,hlit:.15,hdrift:.5,dspread:.05,ddepth:.05,uread:'auto',pfapm:'line',pfap:.2,pfzoom:110,pfexp:1.4,pfcut:.28,pfspec:1,pfbal:.75,pfband:1.8,pfgrid:72,pfcol:'plate',pfinset:true,d3:false,d3shape:'inflate',d3depth:.25,d3bev:0,d3bevR:'round',d3tap:0,d3faces:'both',d3wall:1,d3mo:'spin',d3spd:.15,d3tilt:12,d3yaw:0,d3roll:0,refine:false,lb:false,lbA:{x:.5,y:.06},lbB:{x:.5,y:.94},lbS:100,lbE:0,d3col:true,d3light:.65,rampC:null,mix:false,mixSet:['circle','square'],mixMap:'auto',mixCol:true,mixCfg:{},pstyle:'bandhani',pal:'leheriya',pbg:'#17631b',pfg:'#ffffff',pac:'#f2ec3c',pic:'#ff8a3d',picons:'current',punit:2,pfill:'outline',picol:'own',picon:.56,pcell:300,psp:.025,psize:.74,players:3,pin:.46,pgap:.1,pchain:true,prose:true,prings:5,pwave:.8};
+  dens:'size',dramp:'auto',cflow:'light',hband:1,hspd:.35,hlit:.15,hdrift:.5,hpulse:.3,anim:'morph',dspread:.05,ddepth:.05,uread:'auto',pfapm:'line',pfap:.2,pfzoom:110,pfexp:1.4,pfcut:.28,pfspec:1,pfbal:.75,pfband:1.8,pfgrid:72,pfcol:'plate',pfinset:true,d3:false,d3shape:'inflate',d3depth:.25,d3bev:0,d3bevR:'round',d3tap:0,d3faces:'both',d3wall:1,d3mo:'spin',d3spd:.15,d3tilt:12,d3yaw:0,d3roll:0,refine:false,lb:false,lbA:{x:.5,y:.06},lbB:{x:.5,y:.94},lbS:100,lbE:0,d3col:true,d3light:.65,rampC:null,mix:false,mixSet:['circle','square'],mixMap:'auto',mixCol:true,mixCfg:{},pstyle:'bandhani',pal:'leheriya',pbg:'#17631b',pfg:'#ffffff',pac:'#f2ec3c',pic:'#ff8a3d',picons:'current',punit:2,pfill:'outline',picol:'own',picon:.56,pcell:300,psp:.025,psize:.74,players:3,pin:.46,pgap:.1,pchain:true,prose:true,prings:5,pwave:.8};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 S.pat=false;if(S.dramp==='palette')S.dramp='auto';
@@ -804,6 +813,8 @@ function sample3D(i,R0){
   const res={P:new Float32Array(P),Z:new Float32Array(Z),C:new Int32Array(C),N:new Float32Array(N),HT:new Float32Array(HT)};if(cache.size>400)cache.clear();cache.set(key,res);return res;
 }
 const D3=()=>S.d3;
+/* Heatmap flow animation: the icon holds still (no morph loop, no spin) and only the heatmap colours move */
+const HF=()=>S.anim==='heat',MO=()=>HF()?'still':S.d3mo;
 /* 3D solid fill: as Dot size goes from 70% to 100% the dots grow to cover the gaps, turn opaque and shade by colour, so the icon reads as a solid */
 const FILL3=()=>S.refine&&S.d3?1:0;
 const R3=()=>Math.min(S.res,160);
@@ -869,7 +880,7 @@ function readCols(){
 let spinPh=0,dragOff=0,dragging=null;const CAM=2.6;
 /* view: turn about Y (spin + drag + Y angle), tilt about X, roll about Z */
 const DEG=Math.PI/180,VIEWS={front:[0,0],back:[0,180],left:[0,90],right:[0,-90],top:[-90,0],bottom:[90,0],iso:[-35,-45],three:[-15,-30]};
-function view3(){const a=(S.d3mo==='spin'?spinPh:S.d3mo==='sway'?Math.sin(spinPh)*.7:0)+dragOff+S.d3yaw*DEG,t=S.d3tilt*DEG,r=S.d3roll*DEG;return {ca:Math.cos(a),sa:Math.sin(a),ct:Math.cos(t),st:Math.sin(t),cr:Math.cos(r),sr:Math.sin(r)}}
+function view3(){const mo=MO(),a=(mo==='spin'?spinPh:mo==='sway'?Math.sin(spinPh)*.7:0)+dragOff+S.d3yaw*DEG,t=S.d3tilt*DEG,r=S.d3roll*DEG;return {ca:Math.cos(a),sa:Math.sin(a),ct:Math.cos(t),st:Math.sin(t),cr:Math.cos(r),sr:Math.sin(r)}}
 function rot3(x,y,z,v,o){const x1=x*v.ca+z*v.sa,z1=-x*v.sa+z*v.ca,y1=y*v.ct-z1*v.st;o[2]=y*v.st+z1*v.ct;o[0]=x1*v.cr-y1*v.sr;o[1]=x1*v.sr+y1*v.cr}
 const RT=[0,0,0];
 function proj(x,y,z,v,o){rot3(x-.5,y-.5,z,v,RT);const k=CAM/(CAM-RT[2]);o[0]=.5+RT[0]*k;o[1]=.5+RT[1]*k;o[2]=RT[2];o[3]=k}
@@ -887,14 +898,14 @@ function heatLv(){const st=rampStops('morph',false)||[col.dot,col.dot],cols=[],s
   for(let l=0;l<LV;l++){const t=l/LV;if(t<.8)cols.push(rampAt(st,t/.8));else{const a=toRGB(rampAt(st,1)),b=toRGB(rampAt(st,0)),f=sm((t-.8)/.2);cols.push('rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')+')')}}return cols}
 const lightV=()=>{const a=S.lAz*DEG,e=S.lEl*DEG;return [Math.sin(a)*Math.cos(e),-Math.cos(a)*Math.cos(e),Math.sin(e)]};
 function cloud3(W,H,T){
-  const {s,x0,y0,cell}=morphGeom(W,H),R=R3(),F=FILL3(),Ls0=fillLv(levels('morph'),F),Ls=S.cflow==='heat'?{...Ls0,cols:heatLv()}:Ls0,v=view3(),o=[0,0,1,0,-1,0,0,1,0],heat=S.cflow==='heat',hph=clk/1000*S.hspd*.22,hb=S.hband,hl=S.hlit,htm=clk/1000,hcx=.5+.2*Math.sin(htm*.23),hcy=.5+.2*Math.cos(htm*.31),hdr=S.hdrift,q=[0,0,0,1],off=S.dens==='off',amb=1-S.d3light,[LX,LY,LZ]=lightV(),darkG=lum(col.bg)<.45;
+  const {s,x0,y0,cell}=morphGeom(W,H),R=R3(),F=FILL3(),Ls0=fillLv(levels('morph'),F),Ls=(S.cflow==='heat'||HF())?{...Ls0,cols:heatLv()}:Ls0,v=view3(),o=[0,0,1,0,-1,0,0,1,0],heat=S.cflow==='heat'||HF(),hpu=HF()?S.hpulse:0,hph=clk/1000*S.hspd*.22,hb=S.hband,hl=S.hlit,htm=clk/1000,hcx=.5+.2*Math.sin(htm*.23),hcy=.5+.2*Math.cos(htm*.31),hdr=S.hdrift,q=[0,0,0,1],off=S.dens==='off',amb=1-S.d3light,[LX,LY,LZ]=lightV(),darkG=lum(col.bg)<.45;
   const NR=[0,0,0],PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n),PK=new Float32Array(n),LV2=new Uint8Array(n),LC=new Uint8Array(n),IN=new Uint8Array(n),SZ=new Float32Array(n),CC=new Int32Array(n),VV=new Uint8Array(n),WL=new Float32Array(n),AL=new Float32Array(n),vis=new Uint8Array(n);let zmin=1e9,zmax=-1e9,cntV=0;
   for(let i=0;i<n;i++){pos(i,T,o);
     rot3(o[5],o[6],o[7],v,NR);const x1=NR[0],y1=NR[1],z2=NR[2];
     if(z2<-.18&&phase!=='transit')continue;
     const lam=Math.max(0,x1*LX+y1*LY+z2*LZ),sh=amb+(1-amb)*lam,hv=hash(i*3+1,Math.floor(o[3]*R)+999),ins=INS(o[2]),lt=.1+.9*(darkG?sh:1-sh),hx=o[0]-hcx,hy=o[1]-hcy,hh=(o[8]||0)+hdr*.45*Math.exp(-(hx*hx+hy*hy)/.05)*Math.min(1,(o[8]||0)*3),tone=heat?heatT(hh+hl*.3*(lt-.5),hb,hph)*(LV-1)/LV:WC(o[2])*lt;
     let w=off?1:tone;if(heat&&INS(o[2]))w=tone;else if(!off){const hw=htMod(S.dens,w,Math.floor(o[0]*R),Math.floor(o[1]*R),o[0],o[1],hv);if(ins)w=colOnly(hw,w);else{w=hw;if(w<0)continue}}
-    proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.02,off&&F>0?sh:w));LC[i]=off?LV2[i]:lev(ins?w:tone);SZ[i]=ins?1+(.12+.5*(1-Math.min(1,Math.abs(z2))))*S.size**4:Ls.sz[LV2[i]];/* at full size, dots on slopes that turn away grow so depth steps never open cracks */IN[i]=ins?1:0;CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=ins?1:(off?.35+.65*sh:1)*(1-F)+F;vis[i]=1;cntV++;
+    proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.02,off&&F>0?sh:w));LC[i]=off?LV2[i]:lev(ins?w:tone);SZ[i]=ins?(1+(.12+.5*(1-Math.min(1,Math.abs(z2))))*S.size**4)*(hpu?1+hpu*.32*(.5-.5*Math.cos(6.2832*tone)):1):Ls.sz[LV2[i]];/* Dot pulse: dots swell where a band passes, never shrink, so no gaps open *//* at full size, dots on slopes that turn away grow so depth steps never open cracks */IN[i]=ins?1:0;CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=ins?1:(off?.35+.65*sh:1)*(1-F)+F;vis[i]=1;cntV++;
     if(q[2]<zmin)zmin=q[2];if(q[2]>zmax)zmax=q[2]}
   const NB=128,cnt=new Int32Array(NB+1),zr=Math.max(1e-6,zmax-zmin),bk=new Int32Array(n);for(let i=0;i<n;i++)if(vis[i]){bk[i]=Math.min(NB-1,((PZ[i]-zmin)/zr*NB)|0);cnt[bk[i]+1]++}
   for(let b=0;b<NB;b++)cnt[b+1]+=cnt[b];const ord=new Int32Array(cntV);for(let i=0;i<n;i++)if(vis[i])ord[cnt[bk[i]]++]=i;
@@ -1122,7 +1133,7 @@ strip.addEventListener('click',e=>{const b=e.target.closest('.hi');if(b)morphTo(
 
 /* ---------- controls ---------- */
 const fmt={hold:v=>v.toFixed(1)+' s',dur:v=>v.toFixed(1)+' s',stag:v=>Math.round(v*100)+'%',disp:v=>Math.round(v*100)+'%',dkeep:v=>Math.round(v*100)+'% of spots',lAz:v=>['top','top-right','right','bottom-right','bottom','bottom-left','left','top-left'][Math.round(((v%360)+360)%360/45)%8]+' · '+v+'°',lEl:v=>v+'°',res:v=>v+' × '+v+' · '+(Math.min(stage.clientWidth||600,stage.clientHeight||600)*.94/(S.d3?Math.min(v,160):v)).toFixed(1)+' px',d3yaw:v=>v+'°',d3roll:v=>v+'°',lbS:v=>Math.round(v)+'',lbE:v=>Math.round(v)+'',size:v=>Math.round(v*100)+'%',
-  hband:v=>v.toFixed(2).replace(/\.?0+$/,'')+'×',hspd:v=>Math.abs(v)<.001?'Still':(v>0?'Out ':'In ')+Math.round(Math.abs(v)*100)+'%',hdrift:v=>Math.round(v*100)+'%',hlit:v=>Math.round(v*100)+'%',picon:v=>Math.round(v*100)+'%',pcell:v=>v+' px',psp:v=>Math.round(1/v)+' / cell',psize:v=>Math.round(v*100)+'%',pin:v=>v.toFixed(2),pgap:v=>v.toFixed(3),pwave:v=>Math.round(v*100)+'%',dspread:v=>Math.round(v*100)+'%',ddepth:v=>Math.round(v*100)+'%',lres:v=>v+' × '+v,pfap:v=>Math.round(v*100)+'%',pfzoom:v=>'about '+Math.max(1,Math.round(v*S.pfap))+' fringe orders',pfexp:v=>v.toFixed(1),pfspec:v=>Math.round(v*100)+'%',pfbal:v=>Math.round(v*100)+'%',pfcut:v=>Math.round(v*100)+'%',pfband:v=>v.toFixed(1)+'×',pfgrid:v=>v+' across',d3depth:v=>Math.round(v*100)+'%',d3bev:v=>v?Math.round(v*100)+'%':'Sharp',d3tap:v=>(v>0?'Back ':v<0?'Front ':'')+Math.round(Math.abs(v)*100)+'%',d3wall:v=>v<=1?'Solid':'Every '+v+' layers',d3spd:v=>(1/v).toFixed(1)+' s a turn',d3tilt:v=>v+'°',d3light:v=>Math.round(v*100)+'%',neck:v=>Math.round(v*100)+'%'};
+  hpulse:v=>Math.round(v*100)+'%',hband:v=>v.toFixed(2).replace(/\.?0+$/,'')+'×',hspd:v=>Math.abs(v)<.001?'Still':(v>0?'Out ':'In ')+Math.round(Math.abs(v)*100)+'%',hdrift:v=>Math.round(v*100)+'%',hlit:v=>Math.round(v*100)+'%',picon:v=>Math.round(v*100)+'%',pcell:v=>v+' px',psp:v=>Math.round(1/v)+' / cell',psize:v=>Math.round(v*100)+'%',pin:v=>v.toFixed(2),pgap:v=>v.toFixed(3),pwave:v=>Math.round(v*100)+'%',dspread:v=>Math.round(v*100)+'%',ddepth:v=>Math.round(v*100)+'%',lres:v=>v+' × '+v,pfap:v=>Math.round(v*100)+'%',pfzoom:v=>'about '+Math.max(1,Math.round(v*S.pfap))+' fringe orders',pfexp:v=>v.toFixed(1),pfspec:v=>Math.round(v*100)+'%',pfbal:v=>Math.round(v*100)+'%',pfcut:v=>Math.round(v*100)+'%',pfband:v=>v.toFixed(1)+'×',pfgrid:v=>v+' across',d3depth:v=>Math.round(v*100)+'%',d3bev:v=>v?Math.round(v*100)+'%':'Sharp',d3tap:v=>(v>0?'Back ':v<0?'Front ':'')+Math.round(Math.abs(v)*100)+'%',d3wall:v=>v<=1?'Solid':'Every '+v+' layers',d3spd:v=>(1/v).toFixed(1)+' s a turn',d3tilt:v=>v+'°',d3light:v=>Math.round(v*100)+'%',neck:v=>Math.round(v*100)+'%'};
 const dotPick=$('#dotPick');
 function renderDots(){dotPick.innerHTML=Object.entries(DOTS).map(([k,st])=>{const vs=variants(k);
   if(st.line){const pen=svgPen(),P=[[8,9],[20,9],[32,21],[44,21]];neck(pen,8,9,20,9,5,0,1);neck(pen,20,9,32,21,5,1,1);neck(pen,32,21,44,21,5,0,1);
@@ -1178,14 +1189,15 @@ dotPick.addEventListener('click',e=>{
   if(LK()&&!was){$('#poolNote').textContent='Loading line icons…';loadLine().then(()=>{if(LK())restyle()})}else if(was!==LK())restyle();else dirty=pdirty=true});
 /* ---------- gradient editor, Figma style: drag stops on the bar, edit hex and position ---------- */
 const edKey=()=>S.dramp==='auto'?'orbital':S.dramp;
-const rampName=k=>{const o=[...$('[data-k=dramp]').options].find(o=>o.value===k);return o?o.textContent:k};
+const rampName=k=>{const o=[...$('#mainRamp').options].find(o=>o.value===k);return o?o.textContent:k};
 const sameStops=(a,b)=>JSON.stringify(nz(a).map(x=>[toHex(x.c),Math.round(x.p*1000)]))===JSON.stringify(nz(b).map(x=>[toHex(x.c),Math.round(x.p*1000)]));
 let gW=[],gSel=null,gMenuSig='';
 function rampMenu(){
-  const sig=JSON.stringify(S.rampUser.map(u=>[u.id,u.name]));if(sig===gMenuSig)return;gMenuSig=sig;
-  const sel=$('[data-k=dramp]');sel.querySelector('#uPres')?.remove();
-  if(S.rampUser.length){const g=document.createElement('optgroup');g.id='uPres';g.label='Your presets';
-    for(const u of S.rampUser){const o=document.createElement('option');o.value=u.id;o.textContent=u.name;g.append(o)}sel.append(g)}
+  const sig=JSON.stringify(S.rampUser.map(u=>[u.id,u.name])),sel=$('#mainRamp');
+  if(sig!==gMenuSig){gMenuSig=sig;sel.querySelector('#uPres')?.remove();
+    if(S.rampUser.length){const g=document.createElement('optgroup');g.id='uPres';g.label='Your presets';
+      for(const u of S.rampUser){const o=document.createElement('option');o.value=u.id;o.textContent=u.name;g.append(o)}sel.append(g)}}
+  const hq=$('#hqRamp');if(hq&&hq.dataset.sig!==sel.innerHTML){hq.innerHTML=sel.innerHTML;hq.dataset.sig=sel.innerHTML;hq.value=S.dramp}/* the Heatmap flow panel's ramp menu mirrors the main one */
 }
 function gLoad(){const k=edKey(),st=rampCur(k),i=Math.max(0,gW.indexOf(gSel));gW=st?nz(st).map(x=>({c:toHex(x.c),p:x.p})):[];gSel=gW[Math.min(i,gW.length-1)]||null}
 function gCommit(rows){
@@ -1270,7 +1282,7 @@ function syncUI(){
   mixUI();
   $('#styleNote').textContent=mixOn?`Mixing ${styles().map(k=>DOTS[k].label.toLowerCase()).join(', ')}. Click a style to add or remove it. Linked can't be mixed.`:'Circle, Square and Bandhani use filled icons. Linked uses line icons.';
   $('#linkRow').hidden=!LK();$('#densBox').hidden=LK();$('#densOff').hidden=!LK();$('#resRow').hidden=LK();
-  $('#customCols').hidden=S.mode!=='custom';$('#heatBox').hidden=S.cflow!=='heat';$('#d3Body').hidden=!S.d3;$('#extBox').hidden=S.d3shape!=='extrude';
+  $('#customCols').hidden=S.mode!=='custom';$('#heatBox').hidden=S.cflow!=='heat'&&!HF();$('#heatQuick').hidden=!HF();for(const id of ['bLoop','bOnce','morphNote'])$('#'+id).hidden=HF();$('#d3Body').hidden=!S.d3;$('#extBox').hidden=S.d3shape!=='extrude';
   const d3n=S.d3&&!LK();$('#coreRow').hidden=d3n;$('#haloLbl').textContent=d3n?'Glow spread':'Halo spread';$('#densNote').textContent=d3n?'Gradient and light only change colour. Dot size and spacing come from Grid, Dot density and Dot size. The glow outside the shape fades out.':'Gradient only changes colour inside the shape. Dot size and spacing come from Grid, Dot density and Dot size. The halo outside fades out.';
   if($('#gBar'))rampUI();
   $('#b3d').setAttribute('aria-pressed',!!S.d3);$('#b3d').textContent='3D: '+(S.d3?'on':'off');stage.classList.toggle('d3',!!S.d3);
@@ -1281,6 +1293,7 @@ function syncUI(){
 }
 for(const el of $$('[data-k]'))el.addEventListener('input',()=>{
   const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:(el.type==='range'||el.hasAttribute('data-num'))?+el.value:el.value;
+  if(k==='anim'&&HF()){setLoop(false);if(!S.d3){set3D(true)}if(phase==='transit')arrive(clk)}
   if(k==='ucol'){S.d3col=S.ucol==='orig';if(typeof cache!=='undefined')cache.clear()}
   save();syncUI();
   if(k==='set'||k==='q'){filterPool();newLayout()}
@@ -1510,9 +1523,9 @@ let lastNow=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(100,now-(lastNow||now));lastNow=now;const real=now;
   if(!paused)clk+=dt;now=clk;
-  if(D3()&&!paused){if(S.d3mo!=='still'&&!dragging)spinPh+=dt/1000*2*Math.PI*S.d3spd;dirty=true}
+  if(D3()&&!paused){if(MO()!=='still'&&!dragging)spinPh+=dt/1000*2*Math.PI*S.d3spd;dirty=true}
   if(!paused){if(phase==='transit'){if(now-t0>=S.dur*1000)arrive(now);dirty=true}
-  else if(loop&&phase==='hold'&&now>=holdUntil)morphTo(pickNext());}
+  else if(loop&&!HF()&&phase==='hold'&&now>=holdUntil)morphTo(pickNext());}
   if(dirty||rec){render(ctx,cv.width,cv.height,prog(now));overlays();dirty=false;tplNeed=true}
   if(tplNeed&&S.srcv==='tpl'&&real-tplLast>45){tplLast=real;tplNeed=false;drawTpl(prog(now))}
   if(real-hudT>90){hudT=real;hud(now);if(rec)$('#bRec').textContent='Stop recording · '+((real-recStart)/1000).toFixed(1)+' s'}
