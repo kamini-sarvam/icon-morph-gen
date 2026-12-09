@@ -89,6 +89,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
     <input type="file" id="fUp" multiple accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp,image/gif" hidden>
     <p class="note">Or drop files on the grid, or paste with <kbd>⌘V</kbd>. <button id="bClr" class="lnk" hidden>Clear uploads</button></p>
     <div class="sel" id="ureadRow" hidden><span>Read uploads as</span><select data-k="uread"><option value="auto">Auto</option><option value="dark">Dark shapes</option><option value="light">Light shapes</option><option value="alpha">Transparency</option><option value="tone">Tones (photo halftone)</option></select></div>
+    <div class="sel" id="ucolRow" hidden><span>Upload colours</span><select data-k="ucol"><option value="orig">Image's own colours</option><option value="mono">Black and white (use my colours)</option></select></div>
   </div>
   <div class="grp">
     <button class="big" id="bNew">New layout</button>
@@ -178,7 +179,6 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
         <label class="rg"><span>Height</span><output data-o="lEl"></output><input type="range" data-k="lEl" min="0" max="90" step="5"></label>
         <label class="rg"><span>Shadow</span><output data-o="d3light"></output><input type="range" data-k="d3light" min="0" max="1" step=".05"></label></div></div>
       <p class="note">Drag on the ball to aim the light. Lit sides take the light end of the gradient, shadows the dark end. Colours always follow the light, never chance.</p>
-      <label class="chk"><input type="checkbox" data-k="d3col"> Keep the image's own colours (uploads)</label>
       <p class="note">Drag the stage to turn it by hand. For 3D icon renders, such as 3dicons.co, paste or upload the PNG and use Inflated with the image's own colours.</p>
     </div>
   </details>
@@ -481,6 +481,7 @@ const DEF={set:'all',q:'',hold:1.2,dur:1.6,stag:.35,disp:.25,res:120,dkeep:1,lAz
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 S.pat=false;if(S.dramp==='palette')S.dramp='auto';
+if(S.ucol!=='orig'&&S.ucol!=='mono')S.ucol=S.d3col===false?'mono':'orig';S.d3col=S.ucol==='orig';
 if(S.gv!==2){S.res=DEF.res;S.size=DEF.size;S.dkeep=1;S.gv=2}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -549,7 +550,7 @@ const lumI=c=>((c>>16&255)*.299+(c>>8&255)*.587+(c&255)*.114)/255;
 function mixPrep(){
   const on=S.mix&&!LK(),cfg=S.mixCfg||{},rows=styles().map(nm=>({nm,c:(cfg[nm]&&cfg[nm].c)||STY_COL[nm]||(DOTS[nm]&&DOTS[nm].fgc)||'#888888',w:cfg[nm]&&cfg[nm].w!=null?+cfg[nm].w:1}));
   const tot=rows.reduce((a,r)=>a+Math.max(0,r.w),0)||1;let acc=0;const cum=rows.map(r=>acc+=Math.max(0,r.w)/tot);
-  let map=S.mixMap||'auto';if(map==='auto'){const ic=ICONS[B>=0?B:A];map=ic&&ic.up&&S.uread!=='tone'?'bright':(S.d3||S.dens!=='off')?'light':'random'}
+  let map=S.mixMap||'auto';if(map==='auto'){const ic=ICONS[B>=0?B:A];map=ic&&ic.up&&S.uread!=='tone'&&S.ucol!=='mono'?'bright':(S.d3||S.dens!=='off')?'light':'random'}
   return {rows,cum,n:on?rows.length:1,map,colOn:(on&&S.mixCol)||(!on&&!!(DOTS[S.dot]&&DOTS[S.dot].bg))};
 }
 /* bands by rank: the darkest (or most shadowed, or farthest) share of dots gets the first style, and so on, so Amount is the real share */
@@ -1153,16 +1154,17 @@ function syncUI(){
   if($('#rampBar'))rampUI();
   $('#b3d').setAttribute('aria-pressed',!!S.d3);$('#b3d').textContent='3D: '+(S.d3?'on':'off');stage.classList.toggle('d3',!!S.d3);
   grid.classList.toggle('nums',S.nums);$('#bNums').textContent=S.nums?'Hide numbers':'Show numbers';
-  $('#lbBody').hidden=!S.lb;$('#ureadRow').hidden=!ICONS.some(c=>c.up&&!c.gone);
+  $('#lbBody').hidden=!S.lb;$('#ureadRow').hidden=$('#ucolRow').hidden=!ICONS.some(c=>c.up&&!c.gone);
   const vw=S.d3mo==='still'&&!S.d3roll?Object.keys(VIEWS).find(k=>VIEWS[k][0]===S.d3tilt&&VIEWS[k][1]===S.d3yaw):null;
   for(const b of $$('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===vw);
 }
 for(const el of $$('[data-k]'))el.addEventListener('input',()=>{
   const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:(el.type==='range'||el.hasAttribute('data-num'))?+el.value:el.value;
+  if(k==='ucol'){S.d3col=S.ucol==='orig';if(typeof cache!=='undefined')cache.clear()}
   save();syncUI();
   if(k==='set'||k==='q'){filterPool();newLayout()}
   else if(k==='n')newLayout();
-  else if(['res','dkeep','dens','dspread','ddepth','lres','d3','d3shape','d3depth','d3bev','d3bevR','d3tap','d3faces','d3wall','d3col'].includes(k)||(k==='refine'&&S.d3)){if(phase!=='idle')morphTo(B>=0?B:A)}
+  else if(['res','dkeep','dens','dspread','ddepth','lres','d3','d3shape','d3depth','d3bev','d3bevR','d3tap','d3faces','d3wall','d3col','ucol'].includes(k)||(k==='refine'&&S.d3)){if(phase!=='idle')morphTo(B>=0?B:A)}
   if(k==='mix'&&S.mix&&LK()){S.dot=(S.mixSet&&S.mixSet[0])||'circle';save();syncUI();restyle()}
   if(k==='uread')restyleUploads();
   if(['mode','pal','pbg','pfg','pac','ibg','ifg','pat'].includes(k)){readCols();rampUI()}
