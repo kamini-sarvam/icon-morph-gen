@@ -483,6 +483,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pad=i=>i<0?'—':String(i+1).padStart(2,'0');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const keepAt=(x,y)=>S.dkeep>=1||((x*0.7548776662+y*0.5698402910)%1+hash(x*31+7,y*17+3)*.35)%1<S.dkeep;
+const DRK=()=>.5*S.size*(1+.44*S.size*S.size);
 const hash=(a,b)=>{let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
 const f3=v=>+v.toFixed(3);
 
@@ -726,7 +727,7 @@ function sample3D(i,R0){
       if(top&&(S.d3faces==='sides'||(S.d3faces==='front'&&z<0)))continue;
       if(!top&&ws>1&&((z+h)%ws))continue;
       const zn=Dc>0?Math.max(-1,Math.min(1,z/(Dc/2))):0,ts=1-S.d3tap*(1-zn)/2;
-      add(.5+(x-.5)*ts,.5+(y-.5)*ts,w,z/R,c,-gx*(top?1:3),-gy*(top?1:3),top?sg:sg*.25)}}
+      const zz=top?sg*Math.max(H[k],h-.5):z;add(.5+(x-.5)*ts,.5+(y-.5)*ts,w,zz/R,c,-gx*(top?1:3),-gy*(top?1:3),top?sg:sg*.25)}}
   // halo in 3D: a glow that hovers off the surface along its normals
   const surf=P.length/3;
   if(dn!=='off'&&S.dspread>.005&&FILL3()<.99)for(let q=0;q<surf;q++){if(hash(q,71)>.55)continue;const t=Math.pow(hash(q,113),1.6),d=t*S.dspread*1.6,nx=N[3*q],ny=N[3*q+1],nz=N[3*q+2];
@@ -812,26 +813,26 @@ const hexOf=c=>'#'+(c&0xffffff).toString(16).padStart(6,'0');
 const lightV=()=>{const a=S.lAz*DEG,e=S.lEl*DEG;return [Math.sin(a)*Math.cos(e),-Math.cos(a)*Math.cos(e),Math.sin(e)]};
 function cloud3(W,H,T){
   const {s,x0,y0,cell}=morphGeom(W,H),R=R3(),F=FILL3(),Ls=fillLv(levels('morph'),F),v=view3(),o=[0,0,1,0,-1,0,0,1],q=[0,0,0,1],off=S.dens==='off',amb=1-S.d3light,[LX,LY,LZ]=lightV(),darkG=lum(col.bg)<.45;
-  const NR=[0,0,0],PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n),PK=new Float32Array(n),LV2=new Uint8Array(n),LC=new Uint8Array(n),CC=new Int32Array(n),VV=new Uint8Array(n),WL=new Float32Array(n),AL=new Float32Array(n),vis=new Uint8Array(n);let zmin=1e9,zmax=-1e9,cntV=0;
+  const NR=[0,0,0],PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n),PK=new Float32Array(n),LV2=new Uint8Array(n),LC=new Uint8Array(n),SZ=new Float32Array(n),CC=new Int32Array(n),VV=new Uint8Array(n),WL=new Float32Array(n),AL=new Float32Array(n),vis=new Uint8Array(n);let zmin=1e9,zmax=-1e9,cntV=0;
   for(let i=0;i<n;i++){pos(i,T,o);
     rot3(o[5],o[6],o[7],v,NR);const x1=NR[0],y1=NR[1],z2=NR[2];
     if(z2<-.18&&phase!=='transit')continue;
     const lam=Math.max(0,x1*LX+y1*LY+z2*LZ),sh=amb+(1-amb)*lam,hv=hash(i*3+1,Math.floor(o[3]*R)+999),tone=o[2]*(.1+.9*(darkG?sh:1-sh));
     let w=off?1:tone;if(!off){w=htMod(S.dens,w,Math.floor(o[0]*R),Math.floor(o[1]*R),o[0],o[1],hv);if(w<0)continue}
-    proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.02,off&&F>0?sh:w));LC[i]=off?LV2[i]:lev(tone);CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=(off?.35+.65*sh:1)*(1-F)+F;vis[i]=1;cntV++;
+    proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.02,off&&F>0?sh:w));LC[i]=off?LV2[i]:lev(tone);{const f=Ls.sz[LV2[i]],mn=Math.pow(S.size,3);SZ[i]=o[2]>=.99?mn+(1-mn)*f:f}CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=(off?.35+.65*sh:1)*(1-F)+F;vis[i]=1;cntV++;
     if(q[2]<zmin)zmin=q[2];if(q[2]>zmax)zmax=q[2]}
   const NB=128,cnt=new Int32Array(NB+1),zr=Math.max(1e-6,zmax-zmin),bk=new Int32Array(n);for(let i=0;i<n;i++)if(vis[i]){bk[i]=Math.min(NB-1,((PZ[i]-zmin)/zr*NB)|0);cnt[bk[i]+1]++}
   for(let b=0;b<NB;b++)cnt[b+1]+=cnt[b];const ord=new Int32Array(cntV);for(let i=0;i<n;i++)if(vis[i])ord[cnt[bk[i]]++]=i;
-  return {PX,PY,PZ,PK,LV2,LC,CC,VV,WL,AL,ord,zmin,zr,L:Ls,F,r:(s/R)*S.size/2*(1+.52*F),cell};
+  return {PX,PY,PZ,PK,LV2,LC,CC,VV,WL,AL,ord,zmin,zr,L:Ls,F,r:(s/R)*DRK()*(1+.25*F),SZ,cell};
 }
 const qCol={};
 function draw3D(g,W,H,T){
   bgFill(g,W,H);const c=cloud3(W,H,T),R0=c.r*1.6,MX=mixPrep(),SL=MX.rows.slice(0,MX.n),shS=SL.map(r=>c.L.cols.map(cl=>sheet(r.nm,MX.colOn?r.c:cl,R0,0))),vsS=SL.map(r=>variants(r.nm)),unitS=SL.map(r=>new Path2D((DOTS[r.nm]||DOTS.circle).d(1))),bgS=SL.map(r=>DOTS[r.nm]&&DOTS[r.nm].bg?new Path2D(DOTS[r.nm].bg(1)):null),img=S.d3col&&!MX.colOn,NO=c.ord.length,V=MX.n>1?new Float32Array(NO):null;
   if(V)for(let j=0;j<NO;j++){const i=c.ord[j];V[j]=mixV(MX,c.VV[i]/255,c.WL[i],c.CC[i],(c.PZ[i]-c.zmin)/c.zr)}
   const cuts=V?qcuts(MX,V,NO):null,P=lbPrep(W,H),lo=[0,0,1],c3=morphGeom(W,H).s/R3();
-  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LC[i],si=V?bandC(cuts,V[j]):0;let rr=c.r*c.L.sz[c.LV2[i]]*c.PK[i],X=c.PX[i],Y=c.PY[i];
+  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LC[i],si=V?bandC(cuts,V[j]):0;let rr=c.r*c.SZ[i]*c.PK[i],X=c.PX[i],Y=c.PY[i];
     if(P){lbAt(P,X,Y,rr,c3*c.PK[i],lo);X=lo[0];Y=lo[1];rr*=lo[2]}if(rr>.02&&rr<.55)rr=.55;
-    g.globalAlpha=c.AL[i]*((.62+.38*dn)*(1-c.F)+c.F);
+    {const so=Math.max(c.F,Math.pow(S.size,4));g.globalAlpha=(c.AL[i]*(1-so)+so)*((.62+.38*dn)*(1-so)+so)}
     if(img&&c.CC[i]>=0){// image colours: draw the dot shape directly (a sprite per colour would be thousands of sprites)
       const vs=vsS[si],unit=unitS[si],vv=vs[vs.length>1?c.VV[i]%vs.length:0],q=c.CC[i]&0xf0f0f0;g.fillStyle=qCol[q]||(qCol[q]=hexOf(q|0x080808));
       g.setTransform(rr*vv.sc,0,0,rr*vv.sc,X,Y);if(vv.rot)g.rotate(vv.rot);if(bgS[si]){const f=g.fillStyle;g.fillStyle=bgOf(SL[si].nm);g.fill(bgS[si]);g.fillStyle=f}g.fill(unit,'evenodd');g.setTransform(1,0,0,1,0,0)}
@@ -841,7 +842,7 @@ function draw3D(g,W,H,T){
 function svg3D(W,T){
   const c=cloud3(W,W,T),out=[],MX=mixPrep(),img=S.d3col&&!MX.colOn,NO=c.ord.length,V=new Float32Array(NO);
   for(let j=0;j<NO;j++){const i=c.ord[j];V[j]=mixV(MX,c.VV[i]/255,c.WL[i],c.CC[i],(c.PZ[i]-c.zmin)/c.zr)}const cuts=qcuts(MX,V,NO),P=lbPrep(W,W),lo=[0,0,1],c3=morphGeom(W,W).s/R3();
-  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LC[i],si=MX.n>1?bandC(cuts,V[j]):0,rw=MX.rows[si];let rr=c.r*c.L.sz[c.LV2[i]]*c.PK[i],X=c.PX[i],Y=c.PY[i];if(P){lbAt(P,X,Y,rr,c3*c.PK[i],lo);X=lo[0];Y=lo[1];rr*=lo[2]}if(rr<.05)continue;const st=DOTS[rw.nm]||DOTS.circle,op=f3(c.AL[i]*((.62+.38*dn)*(1-c.F)+c.F)),fc=img&&c.CC[i]>=0?hexOf(c.CC[i]):MX.colOn?rw.c:c.L.cols[l];
+  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LC[i],si=MX.n>1?bandC(cuts,V[j]):0,rw=MX.rows[si];let rr=c.r*c.SZ[i]*c.PK[i],X=c.PX[i],Y=c.PY[i];if(P){lbAt(P,X,Y,rr,c3*c.PK[i],lo);X=lo[0];Y=lo[1];rr*=lo[2]}if(rr<.05)continue;const st=DOTS[rw.nm]||DOTS.circle,op=f3((so=>(c.AL[i]*(1-so)+so)*((.62+.38*dn)*(1-so)+so))(Math.max(c.F,Math.pow(S.size,4)))),fc=img&&c.CC[i]>=0?hexOf(c.CC[i]):MX.colOn?rw.c:c.L.cols[l];
     out.push(`<g transform="translate(${f3(X)} ${f3(Y)})" fill-opacity="${op}">${st.bg?`<path d="${st.bg(rr)}" fill="${bgOf(rw.nm)}"/>`:''}<path d="${st.d(rr)}" fill-rule="evenodd" fill="${fc}"/></g>`)}
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}"><rect width="${W}" height="${W}" fill="${col.bg}"/>${out.join('')}</svg>`;
 }
@@ -899,13 +900,13 @@ function draw(g,W,H,T){
   if(LK())return drawLinked(g,W,H,T);
   if(S.d3)return draw3D(g,W,H,T);
   bgFill(g,W,H);
-  const {s,x0,y0,cell}=morphGeom(W,H),R=S.res,L=levels('morph'),MX=mixPrep(),shs=MX.rows.slice(0,MX.n).map(r=>L.cols.map((c,l)=>sheet(r.nm,MX.colOn?r.c:c,cell*S.size/2*L.sz[l],0))),o=[0,0,1,0,-1];
+  const {s,x0,y0,cell}=morphGeom(W,H),R=S.res,L=levels('morph'),MX=mixPrep(),shs=MX.rows.slice(0,MX.n).map(r=>L.cols.map((c,l)=>sheet(r.nm,MX.colOn?r.c:c,cell*DRK()*L.sz[l],0))),o=[0,0,1,0,-1];
   const XS=new Float32Array(n),YS=new Float32Array(n),LL=new Uint8Array(n),HV=new Float32Array(n),V=MX.n>1?new Float32Array(n):null;
   for(let i=0;i<n;i++){pos(i,T,o);const cx=Math.floor(o[0]*R),cy=Math.floor(o[1]*R);let x=o[0],y=o[1];
     if(S.snap){x=(cx+.5)/R;y=(cy+.5)/R}XS[i]=x0+x*s;YS[i]=y0+y*s;LL[i]=lev(o[2]);HV[i]=hash(cx,cy);if(V)V[i]=mixV(MX,hash(cx*7+3,cy*13+17),o[2],o[4],o[2])}
   const cuts=V?qcuts(MX,V,n):null,P=lbPrep(W,H),lo=[0,0,1];
   for(let i=0;i<n;i++){const sh=shs[V?bandC(cuts,V[i]):0][LL[i]];
-    if(P){lbAt(P,XS[i],YS[i],cell*S.size/2*L.sz[LL[i]],cell,lo);stamp(g,sh,vpick(sh.n,HV[i]),lo[0],lo[1],cell,lo[2])}
+    if(P){lbAt(P,XS[i],YS[i],cell*DRK()*L.sz[LL[i]],cell,lo);stamp(g,sh,vpick(sh.n,HV[i]),lo[0],lo[1],cell,lo[2])}
     else stamp(g,sh,vpick(sh.n,HV[i]),XS[i],YS[i],cell)}
 }
 function morphItems(W,H,T){
@@ -915,9 +916,9 @@ function morphItems(W,H,T){
     V[i]=mixV(MX,hash(cx*7+3,cy*13+17),o[2],o[4],o[2]);tmp.push([x0+x*s,y0+y*s,lev(o[2]),hash(cx,cy)])}
   const cuts=qcuts(MX,V,n),P=lbPrep(W,H),lo=[0,0,1];
   for(let i=0;i<n;i++){const si=MX.n>1?bandC(cuts,V[i]):0,t=tmp[i];if(L.sz[t[2]]<=.001)continue;
-    if(P){lbAt(P,t[0],t[1],cell*S.size/2*L.sz[t[2]],cell,lo);items.push([lo[0],lo[1],si*LV+t[2],vpick(nv[si],t[3]),lo[2]])}
+    if(P){lbAt(P,t[0],t[1],cell*DRK()*L.sz[t[2]],cell,lo);items.push([lo[0],lo[1],si*LV+t[2],vpick(nv[si],t[3]),lo[2]])}
     else items.push([t[0],t[1],si*LV+t[2],vpick(nv[si],t[3])])}
-  return {items,r:cell*S.size/2,sp:cell,kinds:SL.flatMap(r=>L.cols.map((c,l)=>({color:MX.colOn?r.c:c,base:0,s:L.sz[l],st:r.nm})))};
+  return {items,r:cell*DRK(),sp:cell,kinds:SL.flatMap(r=>L.cols.map((c,l)=>({color:MX.colOn?r.c:c,base:0,s:L.sz[l],st:r.nm})))};
 }
 
 const patIconNow=()=>B>=0?B:A;
