@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Icon Morph Gen</title>
 <meta name="claude:search" content="A dot-matrix icon tool: pick filled or line icons, or upload your own, and watch thousands of dots morph from one icon to the next. Dots can be circles, squares, bandhani knots, sparkles, rings, stripes, pluses, pixel tiles or linked dots, mixed and mapped by brightness, light or depth, with a halftone density gradient and an editable colour ramp. Turn any icon 3D so its dot surface spins, then export PNG, SVG or WebM.">
+<script>try{const t=localStorage.getItem('iconmorph.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -75,21 +76,27 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
 </style>
 <div class="app">
 <aside class="side">
-  <div class="hd"><h1>Icon Morph Gen</h1><div class="mini"><button id="bSvg" title="Save the current view as SVG">SVG</button><button id="bPng" title="Save the current view as PNG">PNG</button></div></div>
-  <div class="grp" style="border:0;padding-top:0">
-    <div class="sel"><span class="cap">Set</span><select data-k="set" id="setSel"><option value="all">All icons</option></select></div>
-    <input class="srch" id="q" data-k="q" type="search" placeholder="Search icons, e.g. shield, cloud" aria-label="Search icons">
+  <div class="hd"><h1>Icon Morph Gen</h1><button class="ib" id="bTheme" aria-label="Switch to dark mode" title="Light or dark mode"></button></div>
+  <div class="exp" role="group" aria-label="Export">
+    <span class="cpw"><button id="bCopy" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></svg>Copy</button>
+      <span class="cpm" id="cpMenu" role="menu" hidden><button role="menuitem" data-copy="svg">Copy as SVG<small>Editable vectors in Figma</small></button><button role="menuitem" data-copy="png">Copy as PNG<small>An image for Slack, Docs, Keynote</small></button></span></span>
+    <button id="bSvg" title="Download the current view as SVG">SVG</button><button id="bPng" title="Download the current view as PNG">PNG</button>
+  </div>
+  <div class="grp" style="border:0;padding-top:4px">
+    <div class="srow"><input class="srch" id="q" data-k="q" type="search" placeholder="Search icons" aria-label="Search icons"><select data-k="set" id="setSel" aria-label="Icon set"><option value="all">All icons</option></select></div>
     <p class="note" id="poolNote">Loading icons…</p>
-    <button class="big out" id="bUp" style="margin-top:10px">Upload icons or images</button>
+    <button class="up" id="bUp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5v-8M4.5 6 8 2.5 11.5 6M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"/></svg>Upload icons or images</button>
     <input type="file" id="fUp" multiple accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp,image/gif" hidden>
-    <div class="sel"><span>Read uploads as</span><select data-k="uread"><option value="auto">Auto</option><option value="dark">Dark shapes</option><option value="light">Light shapes</option><option value="alpha">Transparency</option><option value="tone">Tones (photo halftone)</option></select></div>
-    <p class="note">SVG, PNG, JPG, WebP or GIF. You can also drop files on the icon grid, or paste an image or SVG code anywhere (<kbd>⌘V</kbd> / <kbd>Ctrl V</kbd>). Uploads are kept in this browser. <button id="bClr" class="lnk" hidden>Clear uploads</button></p>
+    <p class="note">Or drop files on the grid, or paste with <kbd>⌘V</kbd>. <button id="bClr" class="lnk" hidden>Clear uploads</button></p>
+    <div class="sel" id="ureadRow" hidden><span>Read uploads as</span><select data-k="uread"><option value="auto">Auto</option><option value="dark">Dark shapes</option><option value="light">Light shapes</option><option value="alpha">Transparency</option><option value="tone">Tones (photo halftone)</option></select></div>
   </div>
   <div class="grp">
-    <button class="big" id="bNew">New layout</button>
-    <button class="big" id="bLoop">Stop morph loop</button>
-    <button class="big out" id="bOnce">Morph once</button>
-    <p class="note">Click any icon to use it. <kbd>Space</kbd> loop · <kbd>N</kbd> new layout · <kbd>M</kbd> morph once</p>
+    <div class="trio">
+      <button id="bLoop" aria-pressed="true" title="Loop on or off (Space)"></button>
+      <button id="bOnce" title="Morph to the next icon (M)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg>Morph once</button>
+      <button id="bNew" title="Shuffle a new set of icons (N)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>New layout</button>
+    </div>
+    <p class="note">Click any icon to use it. <kbd>Space</kbd> loop · <kbd>P</kbd> pause · <kbd>N</kbd> layout</p>
     <p class="note" id="toast" role="status" aria-live="polite"></p>
   </div>
   <details class="grp" open><summary class="cap">Icon style</summary>
@@ -111,13 +118,17 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
       <label class="rg"><span>Neck</span><output data-o="neck"></output><input type="range" data-k="neck" min=".1" max=".6" step=".02"></label>
     </div>
     <p class="note" id="styleNote">Circle, Square and Bandhani use filled icons. Linked uses line icons.</p>
+    <label class="rg" id="resRow"><span>Dot density</span><output data-o="res"></output><input type="range" data-k="res" min="4" max="240" step="4"></label>
+    <label class="rg"><span>Dot size</span><output data-o="size"></output><input type="range" data-k="size" min=".3" max="1" step=".05"></label>
+    <label class="chk tg"><input type="checkbox" data-k="refine"> Refine: smooth the dots into a solid shape</label>
+    <p class="note">Best with high density. Above 70% dot size, 3D icons also fill in solid.</p>
   </details>
   <details class="grp" open><summary class="cap">Icon colour and density</summary>
     <div class="sel"><span>Colours</span><select data-k="mode"><option value="paper">Paper</option><option value="night">Night</option><option value="auto">Follow page</option><option value="custom">Custom</option></select></div>
     <div class="cols" id="customCols" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>Ground<input type="color" data-k="ibg"></label><label>Dots<input type="color" data-k="ifg"></label></div>
     <div id="densBox">
-    <div class="sel"><span>Gradient</span><select data-k="dens"><option value="off">Off</option><option value="size">Halftone size</option><option value="stipple">Stipple scatter</option></select></div>
-    <div class="sel"><span>Ramp</span><select data-k="dramp"><option value="auto">Auto</option><option value="orbital">Navy to green</option><option value="single">Single colour</option><option value="custom">Custom</option></select></div>
+    <div class="sel"><span>Gradient</span><select data-k="dens"><option value="off">Off</option><option value="size">Halftone size</option><option value="stipple">Stipple scatter</option><option value="dither">Ordered dither</option><option value="grain">Grain</option><option value="wave">Wave screen</option><option value="rings">Ripple rings</option><option value="diag">Line screen</option></select></div>
+    <div class="sel"><span>Ramp</span><select data-k="dramp"><option value="auto">Auto</option><option value="orbital">Navy to green</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="bloom">Bloom</option><option value="lime">Lime</option><option value="ember">Ember</option><option value="mono">Greys</option><option value="single">Single colour</option><option value="custom">Custom</option></select></div>
     <details id="rampEd"><summary>Edit gradient colours</summary>
       <div class="rampBar" id="rampBar"></div>
       <div class="stops" id="stops"></div>
@@ -145,10 +156,24 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
       <label class="rg"><span>Taper</span><output data-o="d3tap"></output><input type="range" data-k="d3tap" min="-.8" max=".8" step=".02"></label>
       <div class="sel"><span>Motion</span><select data-k="d3mo"><option value="spin">Spin</option><option value="sway">Sway</option><option value="still">Still, drag to turn</option></select></div>
       <label class="rg"><span>Speed</span><output data-o="d3spd"></output><input type="range" data-k="d3spd" min=".03" max=".6" step=".01"></label>
-      <label class="rg"><span>Tilt</span><output data-o="d3tilt"></output><input type="range" data-k="d3tilt" min="-45" max="45" step="1"></label>
+      <div class="subh" style="margin-top:10px">View angle</div>
+      <div class="views" id="views"><button data-view="front">Front</button><button data-view="back">Back</button><button data-view="left">Left</button><button data-view="right">Right</button><button data-view="top">Top</button><button data-view="bottom">Bottom</button><button data-view="iso">Iso</button><button data-view="three">¾</button></div>
+      <label class="rg"><span>X · tilt</span><output data-o="d3tilt"></output><input type="range" data-k="d3tilt" min="-90" max="90" step="1"></label>
+      <label class="rg"><span>Y · turn</span><output data-o="d3yaw"></output><input type="range" data-k="d3yaw" min="-180" max="180" step="1"></label>
+      <label class="rg"><span>Z · roll</span><output data-o="d3roll"></output><input type="range" data-k="d3roll" min="-180" max="180" step="1"></label>
+      <p class="note">Picking a view stops the spin. Or click an axis on the compass on the stage.</p>
       <label class="rg"><span>Light and shade</span><output data-o="d3light"></output><input type="range" data-k="d3light" min="0" max="1" step=".05"></label>
       <label class="chk"><input type="checkbox" data-k="d3col"> Keep the image's own colours (uploads)</label>
       <p class="note">Drag the stage to turn it by hand. For 3D icon renders, such as 3dicons.co, paste or upload the PNG and use Inflated with the image's own colours.</p>
+    </div>
+  </details>
+  <details class="grp" id="lbGrp"><summary class="cap">Layer blur</summary>
+    <label class="chk tg"><input type="checkbox" data-k="lb"> Progressive layer blur</label>
+    <div id="lbBody">
+      <label class="rg"><span>Start point</span><output data-o="lbS"></output><input type="range" data-k="lbS" min="0" max="100" step="1"></label>
+      <label class="rg"><span>End point</span><output data-o="lbE"></output><input type="range" data-k="lbE" min="0" max="100" step="1"></label>
+      <p class="note">Drag the two points on the stage to set the direction. 100 packs the dots with no gaps, 50 leaves them as they are, 0 scatters them far apart.</p>
+      <button class="lnk" id="lbReset">Reset the points</button>
     </div>
   </details>
   <details class="grp"><summary class="cap">Morph transport</summary>
@@ -158,10 +183,6 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
     <label class="rg"><span>Displacement</span><output data-o="disp"></output><input type="range" data-k="disp" min="0" max="1" step=".05"></label>
     <div class="sel"><span>Path</span><select data-k="path"><option value="scan">Scan wipe</option><option value="radial">Radial sweep</option><option value="scatter">Scatter</option></select></div>
     <div class="sel"><span>Next target</span><select data-k="next"><option value="random">Random in layout</option><option value="layout">New layout each cycle</option><option value="order">In order</option></select></div>
-  </details>
-  <details class="grp"><summary class="cap">Morph points</summary>
-    <label class="rg" id="resRow"><span>Grid density</span><output data-o="res"></output><input type="range" data-k="res" min="32" max="160" step="4"></label>
-    <label class="rg"><span>Dot size</span><output data-o="size"></output><input type="range" data-k="size" min=".3" max="1" step=".05"></label>
     <label class="chk"><input type="checkbox" data-k="snap"> Snap to grid in transit</label>
   </details>
   <details class="grp"><summary class="cap">Layout and stage</summary>
@@ -241,7 +262,11 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
   <div class="row cap"><span id="ab">A / —</span><span id="cyc">Cycle 0</span></div>
   <div class="meter"><i id="bar"></i></div>
   <div class="row cap"><span id="st">Loading</span><span id="pct">0%</span></div>
-  <div class="stage" id="stage"><canvas id="cv" aria-label="Stage"></canvas></div>
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Stage"></canvas>
+    <svg class="lbo" id="lbo" aria-label="Layer blur points" hidden><line id="lbLine"/><g class="lbh" id="lbHA" data-h="A"><circle r="9"/><text id="lbTA" dy="-16"></text></g><g class="lbh" id="lbHB" data-h="B"><circle r="9"/><text id="lbTB" dy="-16"></text></g></svg>
+    <svg class="giz" id="giz" viewBox="-50 -50 100 100" role="group" aria-label="3D view compass" hidden></svg>
+    <button class="pz" id="bPause" aria-pressed="false" title="Pause or play (P)"></button>
+  </div>
   <div class="pts cap" id="pts">0 points</div>
   <div class="pick">
     <div><span class="cap" id="selA">Selected module / A</span><div class="ic" id="icA"></div><small id="nmA"></small></div>
@@ -316,13 +341,53 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 .pts{border-top-color:var(--line)}
 .pick{border-top-color:var(--line)}.pick>div+div{border-left-color:var(--line)}
 .pick small{font-size:12px;color:var(--mute)}
+/* header, export, simplified source and actions */
+.hd{margin-bottom:12px}
+.ib{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--chip);color:var(--ink);cursor:pointer;padding:0}.ib:hover{background:var(--hover)}
+.ib svg,.exp svg,.up svg,.trio svg,.pz svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.exp{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--r);background:var(--chip);margin-bottom:14px}
+.exp>button,.cpw>button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:32px;border:0;background:none;color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;padding:0 8px}
+.exp>button{border-left:1px solid var(--line)}
+.exp>button:hover,.cpw>button:hover{background:var(--hover)}
+.exp>:first-child>button{border-radius:var(--r) 0 0 var(--r)}.exp>:last-child{border-radius:0 var(--r) var(--r) 0}
+.cpw{position:relative}
+.cpm{position:absolute;z-index:20;top:calc(100% + 6px);left:-1px;width:230px;display:grid;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a}
+.cpm button{display:grid;text-align:left;gap:1px;border:0;background:none;border-radius:var(--r-sm);padding:7px 10px;cursor:pointer;color:var(--ink);font-size:13px;font-weight:500}.cpm button:hover{background:var(--hover)}
+.cpm small{font-size:12px;font-weight:400;color:var(--mute)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:6px}
+.srow select{width:100%;min-height:32px;border:1px solid var(--line);border-radius:var(--r);background:var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23737373' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E") no-repeat right 8px center;color:var(--ink);padding:0 24px 0 10px;font-size:13px;appearance:none;-webkit-appearance:none;cursor:pointer}
+.srow .srch{margin:0}
+#poolNote{margin:6px 0 10px}
+.up{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:36px;border:1px dashed var(--strong);border-radius:var(--r);background:none;color:var(--ink);font-size:13px;font-weight:500;cursor:pointer}.up:hover{background:var(--hover);border-style:solid}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.trio button{display:grid;justify-items:center;gap:4px;min-height:56px;padding:9px 4px 7px;border:1px solid var(--line);border-radius:var(--r);background:var(--chip);color:var(--ink);font-size:12px;font-weight:500;cursor:pointer;line-height:1.2}
+.trio button:hover{background:var(--hover)}
+.trio button[aria-pressed=true]{background:var(--action);color:var(--onaction);border-color:var(--action)}
+.trio svg{width:18px;height:18px}
+.tg{margin-top:4px}
+.views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0 8px}
+.views button{min-height:28px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--chip);color:var(--ink2);font-size:12px;cursor:pointer;padding:0}
+.views button:hover{background:var(--hover)}.views button[aria-pressed=true]{border-color:var(--sel);color:var(--ink);box-shadow:0 0 0 1px var(--sel)}
+/* stage overlays: pause, 3D compass, layer blur points */
+.pz{position:absolute;left:12px;bottom:12px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid #8080804d;background:color-mix(in srgb,var(--stage) 70%,transparent);color:var(--dot);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:3}
+.pz:hover{border-color:#80808099}.pz[aria-pressed=true]{background:var(--dot);color:var(--stage)}
+.giz{position:absolute;right:10px;top:10px;width:96px;height:96px;z-index:3;overflow:visible;touch-action:none}
+.giz .bgc{fill:color-mix(in srgb,var(--stage) 60%,transparent);stroke:#80808040}
+.giz .ax{stroke-width:2.2;stroke-linecap:round}
+.giz g.end{cursor:pointer}.giz g.end:hover circle{stroke:var(--dot);stroke-width:1.5}
+.giz text{font:600 10px var(--font);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.lbo{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none}
+.lbo line{stroke:var(--sel);stroke-width:1.5;stroke-dasharray:4 4}
+.lbh{pointer-events:all;cursor:grab;touch-action:none}.lbh circle{fill:#fff;stroke:var(--sel);stroke-width:2.5}
+.lbh text{font:600 11px var(--mono);fill:var(--dot);text-anchor:middle;paint-order:stroke;stroke:var(--stage);stroke-width:3px}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="gooB" stdDeviation="3"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -9"/></filter></svg>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const LS='iconmorph.v3';
 const DEF={set:'all',q:'',hold:1.2,dur:1.6,stag:.35,disp:.25,res:120,dot:'circle',size:.8,path:'scan',snap:true,next:'random',n:5,mode:'paper',nums:false,pat:false,lres:7,neck:.3,ibg:'#f2f2f2',ifg:'#2d2d2d',
-  dens:'size',dramp:'auto',dspread:.05,ddepth:.05,uread:'auto',pfapm:'line',pfap:.2,pfzoom:110,pfexp:1.4,pfcut:.28,pfspec:1,pfbal:.75,pfband:1.8,pfgrid:72,pfcol:'plate',pfinset:true,d3:false,d3shape:'inflate',d3depth:.25,d3bev:0,d3bevR:'round',d3tap:0,d3faces:'both',d3wall:1,d3mo:'spin',d3spd:.15,d3tilt:12,d3col:true,d3light:.65,rampC:null,mix:false,mixSet:['circle','square'],mixMap:'auto',mixCol:true,mixCfg:{},pstyle:'bandhani',pal:'leheriya',pbg:'#17631b',pfg:'#ffffff',pac:'#f2ec3c',pic:'#ff8a3d',picons:'current',punit:2,pfill:'outline',picol:'own',picon:.56,pcell:300,psp:.025,psize:.74,players:3,pin:.46,pgap:.1,pchain:true,prose:true,prings:5,pwave:.8};
+  dens:'size',dramp:'auto',dspread:.05,ddepth:.05,uread:'auto',pfapm:'line',pfap:.2,pfzoom:110,pfexp:1.4,pfcut:.28,pfspec:1,pfbal:.75,pfband:1.8,pfgrid:72,pfcol:'plate',pfinset:true,d3:false,d3shape:'inflate',d3depth:.25,d3bev:0,d3bevR:'round',d3tap:0,d3faces:'both',d3wall:1,d3mo:'spin',d3spd:.15,d3tilt:12,d3yaw:0,d3roll:0,refine:false,lb:false,lbA:{x:.5,y:.06},lbB:{x:.5,y:.94},lbS:100,lbE:0,d3col:true,d3light:.65,rampC:null,mix:false,mixSet:['circle','square'],mixMap:'auto',mixCol:true,mixCfg:{},pstyle:'bandhani',pal:'leheriya',pbg:'#17631b',pfg:'#ffffff',pac:'#f2ec3c',pic:'#ff8a3d',picons:'current',punit:2,pfill:'outline',picol:'own',picon:.56,pcell:300,psp:.025,psize:.74,players:3,pin:.46,pgap:.1,pchain:true,prose:true,prings:5,pwave:.8};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 S.pat=false;if(S.dramp==='palette')S.dramp='auto';
@@ -375,7 +440,7 @@ function sheet(style,color,r,base){
   const vs=variants(style),cs=Math.ceil(r*2.7)+2,c=document.createElement('canvas');
   c.width=cs*vs.length;c.height=cs;const g=c.getContext('2d');const p=new Path2D(st.d(r)),pb=st.bg?new Path2D(st.bg(r)):null;
   vs.forEach((v,k)=>{g.setTransform(1,0,0,1,k*cs+cs/2,cs/2);g.rotate(base+v.rot);g.scale(v.sc,v.sc);if(pb){g.fillStyle=c2;g.fill(pb)}g.fillStyle=color;g.fill(p,'evenodd')});
-  if(sheets.size>400)sheets.clear();sh={c,cs,vs,n:vs.length};sheets.set(key,sh);return sh;
+  if(sheets.size>1500)sheets.clear();sh={c,cs,vs,n:vs.length};sheets.set(key,sh);return sh;
 }
 function vpick(n,h){return n<2?0:h*n|0}
 /* styles in play: one, or several when Mix styles is on (Linked never mixes) */
@@ -446,19 +511,19 @@ function sampleLinked(i,G){
   const res={P:new Float32Array(pts),links:new Int32Array(links)};if(cache.size>400)cache.clear();cache.set(key,res);return res;
 }
 const LK=()=>S.dot==='linked';
-function stamp(g,sh,v,x,y,sp){const s=sh.vs[v];g.drawImage(sh.c,v*sh.cs,0,sh.cs,sh.cs,x+s.jx*sp-sh.cs/2,y+s.jy*sp-sh.cs/2,sh.cs,sh.cs)}
+function stamp(g,sh,v,x,y,sp,k=1){const s=sh.vs[v],cs=sh.cs*k;g.drawImage(sh.c,v*sh.cs,0,sh.cs,sh.cs,x+s.jx*sp-cs/2,y+s.jy*sp-cs/2,cs,cs)}
 /* SVG from a dot list: items are [x,y,kind,variant]; kinds = [{color,base}] */
 function dotsSvg(W,H,bg,items,kinds,r,sp,extra=''){
   const defs=[],used=new Set(),body=[],VS={},vOf=nm=>VS[nm]||(VS[nm]=variants(nm));
-  for(const [x,y,k,v] of items){const nm=kinds[k].st||S.dot,st=DOTS[nm]||DOTS.circle,vs=vOf(nm),sv=vs[v]||vs[0],id=`k${k}v${v}`;
+  for(const [x,y,k,v,sc] of items){const nm=kinds[k].st||S.dot,st=DOTS[nm]||DOTS.circle,vs=vOf(nm),sv=vs[v]||vs[0],id=`k${k}v${v}`;
     if(!used.has(id)){used.add(id);const rr=r*(kinds[k].s||1),tf=`rotate(${f3((kinds[k].base+sv.rot)*57.2958)}) scale(${f3(sv.sc)})`;
       defs.push(st.bg?`<g id="${id}" transform="${tf}"><path d="${st.bg(rr)}" fill="${bgOf(nm)}"/><path d="${st.d(rr)}" fill="${kinds[k].color}"/></g>`:`<path id="${id}" d="${st.d(rr)}" fill="${kinds[k].color}" fill-rule="evenodd" transform="${tf}"/>`)}
-    body.push(`<use href="#${id}" x="${f3(x+sv.jx*sp)}" y="${f3(y+sv.jy*sp)}"/>`)}
+    body.push(sc&&sc!==1?`<use href="#${id}" transform="translate(${f3(x+sv.jx*sp)} ${f3(y+sv.jy*sp)}) scale(${f3(sc)})"/>`:`<use href="#${id}" x="${f3(x+sv.jx*sp)}" y="${f3(y+sv.jy*sp)}"/>`)}
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${bg}"/><defs>${defs.join('')}</defs>${extra}${body.join('')}</svg>`;
 }
 
 let ICONS=[],POOL=[],layout=[],layoutNo=0,A=-1,B=-1,cycle=0;
-let loop=true,phase='idle',t0=0,holdUntil=0,dirty=true,pdirty=true,lastPI=-2,patCount=0;
+let clk=0,paused=false,loop=true,phase='idle',t0=0,holdUntil=0,dirty=true,pdirty=true,lastPI=-2,patCount=0;
 let n=0,FX=new Float32Array(0),FY=FX,TX=FX,TY=FX,OX=FX,OY=FX,DL=FX,FW=FX,TW=FX,FZ=FX,TZ=FX,FNX=FX,FNY=FX,FNZ=FX,TNX=FX,TNY=FX,TNZ=FX,FC=new Int32Array(0),TC=FC,DUP=new Uint8Array(0),toL=new Int32Array(0),fromL=toL,TPI=toL;
 const cache=new Map();
 
@@ -488,27 +553,41 @@ function distTo(m,R,side){
     if(x<R-1)v=Math.min(v,d[k+1]+1);if(y<R-1){v=Math.min(v,d[k+R]+1);if(x<R-1)v=Math.min(v,d[k+R+1]+Q);if(x>0)v=Math.min(v,d[k+R-1]+Q)}d[k]=v}
   return d;
 }
+/* halftone effects: change a dot's weight by where it sits, or drop it (-1). cx,cy grid cell, u,v position 0..1, h a random 0..1 */
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function htMod(dn,w,cx,cy,u,v,h){
+  switch(dn){
+    case 'stipple':return h>Math.pow(Math.max(0,w),.85)?-1:w;
+    case 'dither':return (BAY[(cy&3)*4+(cx&3)]+.5)/16>w*1.08?-1:w;
+    case 'grain':return Math.min(1,w*(.35+1.3*h));
+    case 'wave':return w*(.25+.75*(.5+.5*Math.sin((u*.6+v)*Math.PI*16+Math.sin(u*Math.PI*3)*2)));
+    case 'rings':return w*(.25+.75*(.5+.5*Math.cos(Math.hypot(u-.5,v-.5)*Math.PI*22)));
+    case 'diag':return w*(.2+.8*(.5+.5*Math.sin((u+v)*Math.PI*24)));
+  }
+  return w;
+}
 /* points as [x,y,weight] triples; weight 0..1 is the local density */
 function sample(i,R,mode='filled'){
   const dn=S.dens,k=[i,R,mode,dn,S.dspread,S.ddepth,ICONS[i].up?S.uread:''].join(':');if(cache.has(k))return cache.get(k);
   const out=[];
   if(ICONS[i].up&&S.uread==='tone'){const c=coverOf(i,R);
-    for(let y=0;y<R;y++)for(let x=0;x<R;x++){const f=c[y*R+x];if(dn==='off'?f<.42:f<.06)continue;if(dn==='stipple'&&hash(x*7+i,y*13+R)>Math.pow(f,.85))continue;out.push((x+.5)/R,(y+.5)/R,dn==='off'?1:f)}
+    for(let y=0;y<R;y++)for(let x=0;x<R;x++){let f=c[y*R+x];if(dn==='off'?f<.42:f<.06)continue;if(dn!=='off'){f=htMod(dn,f,x,y,(x+.5)/R,(y+.5)/R,hash(x*7+i,y*13+R));if(f<.008)continue}out.push((x+.5)/R,(y+.5)/R,dn==='off'?1:f)}
     const t=new Float32Array(out);cache.set(k,t);return t}
   if(dn==='off'){const m=maskOf(i,R),at=(x,y)=>x>=0&&y>=0&&x<R&&y<R&&m[y*R+x];
     for(let y=0;y<R;y++)for(let x=0;x<R;x++){if(!m[y*R+x])continue;
       if(mode==='outline'&&at(x-1,y)&&at(x+1,y)&&at(x,y-1)&&at(x,y+1))continue;out.push((x+.5)/R,(y+.5)/R,1)}}
   else{const m=maskOf(i,R,.66),din=distTo(m,R,1),dout=distTo(m,R,0),sp=Math.max(.6,S.dspread*R),dp=Math.max(.6,S.ddepth*R);
     for(let y=0;y<R;y++)for(let x=0;x<R;x++){const c=y*R+x;let f;
-      if(m[c]){const t=Math.min(1,(din[c]-.5)/dp);f=.62+.38*t*t*(3-2*t)}else f=.45*Math.exp(-Math.pow((dout[c]-.5)/sp,1.5));
-      if(f<.035)continue;
-      if(dn==='stipple'&&hash(x*7+i,y*13+R)>Math.pow(f,.85))continue;
+      if(m[c]){const t=Math.min(1,(din[c]-.5)/dp);f=.62+.38*t*t*(3-2*t)}else f=.46*Math.exp(-Math.pow((dout[c]-.5)/sp,1.5));
+      if(f<.006)continue;
+      f=htMod(dn,f,x,y,(x+.5)/R,(y+.5)/R,hash(x*7+i,y*13+R));if(f<.006)continue;
       out.push((x+.5)/R,(y+.5)/R,f)}}
   const f=new Float32Array(out);if(cache.size>400)cache.clear();cache.set(k,f);return f;
 }
 
 /* ---------- density levels: colour ramp + size per weight ---------- */
-const LV=16,lev=w=>Math.max(0,Math.min(LV-1,Math.round(w*(LV-1))));
+const LV=64,lev=w=>Math.max(0,Math.min(LV-1,Math.round(w*(LV-1))));
+const RAMPS={sunset:['#fef4c4','#fce36d','#ff8131','#f51412','#8f000a','#1a0000'],ocean:['#c9f2d6','#7ce0a3','#4ea4f5','#0d5cdf','#032e79','#000721'],bloom:['#fff4f9','#ffb1d5','#ff82be','#a787ff','#59478b','#160f27'],lime:['#f6fdf1','#bdf09c','#96e656','#37d247','#197122','#031e04'],ember:['#fff5ee','#ffc6a9','#ff7038','#bc0011','#3d0002','#050505'],mono:['#e0e0e0','#a8a8a8','#757575','#333333','#121212','#050505']};
 const ORB=['#e0f5d6','#bae4a2','#93d887','#5dc6a8','#21a1d0','#076ac8','#00205e','#01010f'],ORBD=['#163628','#2f8f6a','#35afc9','#6fb8ff','#cfe6ff','#ffffff'];
 const toRGB=c=>{if(c[0]==='#'){const h=c.length===4?[...c.slice(1)].map(x=>x+x).join(''):c.slice(1);return [0,2,4].map(i=>parseInt(h.substr(i,2),16))}return (c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number)};
 const lum=c=>{const [r,g,b]=toRGB(c);return (.299*r+.587*g+.114*b)/255};
@@ -518,13 +597,14 @@ function rampStops(kind,off){
   const one=kind==='pat'?(S.picol==='ac'?S.pac:S.picol==='fg'?S.pfg:S.pic):col.dot,bg=kind==='pat'?S.pbg:col.bg;
   let mode=off?'single':S.dramp;if(mode==='auto')mode=kind==='pat'?'palette':'orbital';
   if(mode==='custom'&&Array.isArray(S.rampC)&&S.rampC.length>1)return S.rampC;
+  if(RAMPS[mode])return lum(bg)<.45?RAMPS[mode].slice().reverse():RAMPS[mode];
   return mode==='orbital'||mode==='custom'?(lum(bg)<.45?ORBD:ORB):mode==='palette'?[rampAt([bg,S.pac],.45),S.pac,one]:null;
 }
 const toHex=c=>'#'+toRGB(c).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 function levels(kind){
   const one=kind==='pat'?(S.picol==='ac'?S.pac:S.picol==='fg'?S.pfg:S.pic):col.dot,bg=kind==='pat'?S.pbg:col.bg;
   const stops=rampStops(kind,S.dens==='off'),cols=[],sz=[];
-  for(let l=0;l<LV;l++){const t=l/(LV-1);cols.push(stops?rampAt(stops,t):one);sz.push(S.dens==='size'?Math.sqrt(Math.max(.05,t)):S.dens==='stipple'?.8+.2*t:1)}
+  for(let l=0;l<LV;l++){const t=l/(LV-1);cols.push(stops?rampAt(stops,t):one);sz.push(S.dens==='stipple'?.8+.2*t:S.dens==='dither'?.92+.08*t:S.dens==='off'?1:Math.pow(t,.62))}
   return {cols,sz};
 }
 
@@ -533,7 +613,7 @@ function levels(kind){
    Extruded: front and back faces plus side walls along the outline. */
 function srcRGB(i){const ic=ICONS[i];return ic.srcData||(ic.srcData=ic.src.getContext('2d').getImageData(0,0,256,256).data)}
 function sample3D(i,R0){
-  const R=Math.min(R0,128),ic=ICONS[i],tone=ic.up&&S.uread==='tone',dn=S.dens,key=['V',i,R,dn,S.dspread,S.d3shape,S.d3depth,S.d3bev,S.d3bevR,S.d3tap,S.d3faces,S.d3wall,S.d3col,FILL3()>=.99,ic.up?S.uread:''].join(':');if(cache.has(key))return cache.get(key);
+  const R=Math.min(R0,160),ic=ICONS[i],tone=ic.up&&S.uread==='tone',dn=S.dens,key=['V',i,R,dn,S.dspread,S.d3shape,S.d3depth,S.d3bev,S.d3bevR,S.d3tap,S.d3faces,S.d3wall,S.d3col,FILL3()>=.99,ic.up?S.uread:''].join(':');if(cache.has(key))return cache.get(key);
   const fit=dn!=='off'?.74:FIT,cov=coverOf(i,R,fit),m=new Uint8Array(R*R);for(let k=0;k<m.length;k++)m[k]=cov[k]>=(tone?.06:.42)?1:0;
   const din=distTo(m,R,1);let dmax=1;for(let k=0;k<din.length;k++)if(m[k]&&din[k]>dmax)dmax=din[k];
   // solid = every column (x,y) inside the icon filled from -H to +H; H from distance to the outline
@@ -567,7 +647,7 @@ function sample3D(i,R0){
 const D3=()=>S.d3;
 /* 3D solid fill: as Dot size goes from 70% to 100% the dots grow to cover the gaps, turn opaque and shade by colour, so the icon reads as a solid */
 const FILL3=()=>Math.max(0,Math.min(1,(S.size-.7)/.3));
-const R3=()=>Math.min(S.res,128);
+const R3=()=>Math.min(S.res,160);
 function upColours(i,P){const tone=S.uread==='tone',fit=(!tone&&S.dens!=='off')?.66:FIT,px=srcRGB(i),C=new Int32Array(P.length/3);
   for(let t=0,k=0;t<P.length;t+=3,k++){const u=Math.round(((P[t]-(1-fit)/2)/fit)*256),v=Math.round(((P[t+1]-(1-fit)/2)/fit)*256);
     if(u<0||v<0||u>255||v>255){C[k]=-1;continue}const q=(v*256+u)*4;C[k]=px[q+3]<20?-1:(px[q]<<16)|(px[q+1]<<8)|px[q+2]}return C}
@@ -583,7 +663,7 @@ function morphTo(j){
   if(j<0||!ICONS[j])return;
   const lk=LK(),R=lk?S.lres:S.res,SL=lk?sampleLinked(j,R):null,r3=!lk&&S.d3?sample3D(j,S.res):null,P=lk?SL.P:r3?r3.P:sample(j,R),M=P.length/3;if(!M)return;
   const C2=!lk&&!r3&&ICONS[j].up?upColours(j,P):null;
-  const T=prog(performance.now()),cx=[],cy=[],cw=[],cz=[],cc=[],cn=[],o=[0,0,1,0,-1,0,0,1];
+  const T=prog(clk),cx=[],cy=[],cw=[],cz=[],cc=[],cn=[],o=[0,0,1,0,-1,0,0,1];
   for(let i=0;i<n;i++){pos(i,T,o);cx.push(o[0]);cy.push(o[1]);cw.push(o[2]);cz.push(o[3]);cc.push(o[4]);cn.push([o[5],o[6],o[7]])}
   let m=cx.length;
   if(!m){for(let k=0;k<M;k++){const a=Math.random()*6.283,r=.5*Math.sqrt(Math.random());cx.push(.5+Math.cos(a)*r);cy.push(.5+Math.sin(a)*r);cw.push(.3);cz.push(0);cc.push(-1);cn.push([0,0,1])}m=M}
@@ -600,7 +680,7 @@ function morphTo(j){
   const fl=[];for(let q=0;q<toL.length;q+=3){const a=o2n[toL[q]],b=o2n[toL[q+1]];if(a>=0&&b>=0)fl.push(a,b,toL[q+2])}fromL=new Int32Array(fl);
   TPI=new Int32Array(N);const p2k=new Int32Array(M).fill(-1);for(let k=0;k<N;k++){TPI[k]=DUP[k]?-1:dst[k][4];if(!DUP[k])p2k[dst[k][4]]=k}
   const tl=[];if(SL)for(let q=0;q<SL.links.length;q+=3){const a=p2k[SL.links[q]],b=p2k[SL.links[q+1]];if(a>=0&&b>=0)tl.push(a,b,SL.links[q+2])}toL=new Int32Array(tl);
-  n=N;if(B>=0&&phase==='transit')A=B;B=j;phase='transit';t0=performance.now();dirty=true;markTiles();pick();
+  n=N;if(B>=0&&phase==='transit')A=B;B=j;phase='transit';t0=clk;dirty=true;markTiles();pick();
 }
 function arrive(now){
   let c=0;for(let i=0;i<n;i++)if(!DUP[i])c++;
@@ -628,21 +708,25 @@ function readCols(){
 }
 /* camera: spin about the vertical axis, tilt about the horizontal, perspective from distance CAM */
 let spinPh=0,dragOff=0,dragging=null;const CAM=2.6;
-function view3(){const a=(S.d3mo==='spin'?spinPh:S.d3mo==='sway'?Math.sin(spinPh)*.7:0)+dragOff,t=S.d3tilt*Math.PI/180;return {ca:Math.cos(a),sa:Math.sin(a),ct:Math.cos(t),st:Math.sin(t)}}
-function proj(x,y,z,v,o){const X=x-.5,Y=y-.5,x1=X*v.ca+z*v.sa,z1=-X*v.sa+z*v.ca,y1=Y*v.ct-z1*v.st,z2=Y*v.st+z1*v.ct,k=CAM/(CAM-z2);o[0]=.5+x1*k;o[1]=.5+y1*k;o[2]=z2;o[3]=k}
+/* view: turn about Y (spin + drag + Y angle), tilt about X, roll about Z */
+const DEG=Math.PI/180,VIEWS={front:[0,0],back:[0,180],left:[0,90],right:[0,-90],top:[-90,0],bottom:[90,0],iso:[-35,-45],three:[-15,-30]};
+function view3(){const a=(S.d3mo==='spin'?spinPh:S.d3mo==='sway'?Math.sin(spinPh)*.7:0)+dragOff+S.d3yaw*DEG,t=S.d3tilt*DEG,r=S.d3roll*DEG;return {ca:Math.cos(a),sa:Math.sin(a),ct:Math.cos(t),st:Math.sin(t),cr:Math.cos(r),sr:Math.sin(r)}}
+function rot3(x,y,z,v,o){const x1=x*v.ca+z*v.sa,z1=-x*v.sa+z*v.ca,y1=y*v.ct-z1*v.st;o[2]=y*v.st+z1*v.ct;o[0]=x1*v.cr-y1*v.sr;o[1]=x1*v.sr+y1*v.cr}
+const RT=[0,0,0];
+function proj(x,y,z,v,o){rot3(x-.5,y-.5,z,v,RT);const k=CAM/(CAM-RT[2]);o[0]=.5+RT[0]*k;o[1]=.5+RT[1]*k;o[2]=RT[2];o[3]=k}
 const hexOf=c=>'#'+(c&0xffffff).toString(16).padStart(6,'0');
 /* each frame: rotate points and normals, hide faces turned away, light the rest.
    In 3D the halftone follows the light on the surface instead of the distance to the edge. */
 const LX=-.42,LY=-.55,LZ=.72;
 function cloud3(W,H,T){
-  const {s,x0,y0,cell}=morphGeom(W,H),R=R3(),F=FILL3(),Ls=fillLv(levels('morph'),F),v=view3(),o=[0,0,1,0,-1,0,0,1],q=[0,0,0,1],off=S.dens==='off',sk=S.dens==='stipple',amb=1-S.d3light;
-  const PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n),PK=new Float32Array(n),LV2=new Uint8Array(n),CC=new Int32Array(n),VV=new Uint8Array(n),WL=new Float32Array(n),AL=new Float32Array(n),vis=new Uint8Array(n);let zmin=1e9,zmax=-1e9,cntV=0;
+  const {s,x0,y0,cell}=morphGeom(W,H),R=R3(),F=FILL3(),Ls=fillLv(levels('morph'),F),v=view3(),o=[0,0,1,0,-1,0,0,1],q=[0,0,0,1],off=S.dens==='off',amb=1-S.d3light;
+  const NR=[0,0,0],PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n),PK=new Float32Array(n),LV2=new Uint8Array(n),CC=new Int32Array(n),VV=new Uint8Array(n),WL=new Float32Array(n),AL=new Float32Array(n),vis=new Uint8Array(n);let zmin=1e9,zmax=-1e9,cntV=0;
   for(let i=0;i<n;i++){pos(i,T,o);
-    const a=o[5],b=o[6],c=o[7],x1=a*v.ca+c*v.sa,z1=-a*v.sa+c*v.ca,y1=b*v.ct-z1*v.st,z2=b*v.st+z1*v.ct;
+    rot3(o[5],o[6],o[7],v,NR);const x1=NR[0],y1=NR[1],z2=NR[2];
     if(z2<-.18&&phase!=='transit')continue;
     const lam=Math.max(0,x1*LX+y1*LY+z2*LZ),sh=amb+(1-amb)*lam,hv=hash(i*3+1,Math.floor(o[3]*R)+999);
-    let w=off?1:o[2]*sh;if(sk&&hv>Math.pow(Math.max(0,w),.85))continue;
-    proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.05,off&&F>0?sh:w));CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=(off?.35+.65*sh:1)*(1-F)+F;vis[i]=1;cntV++;
+    let w=off?1:o[2]*sh;if(!off){w=htMod(S.dens,w,Math.floor(o[0]*R),Math.floor(o[1]*R),o[0],o[1],hv);if(w<0)continue}
+    proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.02,off&&F>0?sh:w));CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=(off?.35+.65*sh:1)*(1-F)+F;vis[i]=1;cntV++;
     if(q[2]<zmin)zmin=q[2];if(q[2]>zmax)zmax=q[2]}
   const NB=128,cnt=new Int32Array(NB+1),zr=Math.max(1e-6,zmax-zmin),bk=new Int32Array(n);for(let i=0;i<n;i++)if(vis[i]){bk[i]=Math.min(NB-1,((PZ[i]-zmin)/zr*NB)|0);cnt[bk[i]+1]++}
   for(let b=0;b<NB;b++)cnt[b+1]+=cnt[b];const ord=new Int32Array(cntV);for(let i=0;i<n;i++)if(vis[i])ord[cnt[bk[i]]++]=i;
@@ -650,26 +734,51 @@ function cloud3(W,H,T){
 }
 const qCol={};
 function draw3D(g,W,H,T){
-  g.fillStyle=col.bg;g.fillRect(0,0,W,H);const c=cloud3(W,H,T),R0=c.r*1.6,MX=mixPrep(),SL=MX.rows.slice(0,MX.n),shS=SL.map(r=>c.L.cols.map(cl=>sheet(r.nm,MX.colOn?r.c:cl,R0,0))),vsS=SL.map(r=>variants(r.nm)),unitS=SL.map(r=>new Path2D((DOTS[r.nm]||DOTS.circle).d(1))),bgS=SL.map(r=>DOTS[r.nm]&&DOTS[r.nm].bg?new Path2D(DOTS[r.nm].bg(1)):null),img=S.d3col&&!MX.colOn,NO=c.ord.length,V=MX.n>1?new Float32Array(NO):null;
+  bgFill(g,W,H);const c=cloud3(W,H,T),R0=c.r*1.6,MX=mixPrep(),SL=MX.rows.slice(0,MX.n),shS=SL.map(r=>c.L.cols.map(cl=>sheet(r.nm,MX.colOn?r.c:cl,R0,0))),vsS=SL.map(r=>variants(r.nm)),unitS=SL.map(r=>new Path2D((DOTS[r.nm]||DOTS.circle).d(1))),bgS=SL.map(r=>DOTS[r.nm]&&DOTS[r.nm].bg?new Path2D(DOTS[r.nm].bg(1)):null),img=S.d3col&&!MX.colOn,NO=c.ord.length,V=MX.n>1?new Float32Array(NO):null;
   if(V)for(let j=0;j<NO;j++){const i=c.ord[j];V[j]=mixV(MX,c.VV[i]/255,c.WL[i],c.CC[i],(c.PZ[i]-c.zmin)/c.zr)}
-  const cuts=V?qcuts(MX,V,NO):null;
-  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LV2[i],rr=c.r*c.L.sz[l]*c.PK[i],si=V?bandC(cuts,V[j]):0;g.globalAlpha=c.AL[i]*((.62+.38*dn)*(1-c.F)+c.F);
+  const cuts=V?qcuts(MX,V,NO):null,P=lbPrep(W,H),lo=[0,0,1],c3=morphGeom(W,H).s/R3();
+  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LV2[i],si=V?bandC(cuts,V[j]):0;let rr=c.r*c.L.sz[l]*c.PK[i],X=c.PX[i],Y=c.PY[i];
+    if(P){lbAt(P,X,Y,rr,c3*c.PK[i],lo);X=lo[0];Y=lo[1];rr*=lo[2]}
+    g.globalAlpha=c.AL[i]*((.62+.38*dn)*(1-c.F)+c.F);
     if(img&&c.CC[i]>=0){// image colours: draw the dot shape directly (a sprite per colour would be thousands of sprites)
       const vs=vsS[si],unit=unitS[si],vv=vs[vs.length>1?c.VV[i]%vs.length:0],q=c.CC[i]&0xf0f0f0;g.fillStyle=qCol[q]||(qCol[q]=hexOf(q|0x080808));
-      g.setTransform(rr*vv.sc,0,0,rr*vv.sc,c.PX[i],c.PY[i]);if(vv.rot)g.rotate(vv.rot);if(bgS[si]){const f=g.fillStyle;g.fillStyle=bgOf(SL[si].nm);g.fill(bgS[si]);g.fillStyle=f}g.fill(unit,'evenodd');g.setTransform(1,0,0,1,0,0)}
-    else{const sh=shS[si][l],k=rr/R0,v=sh.n>1?c.VV[i]%sh.n:0,cs=sh.cs*k;g.drawImage(sh.c,v*sh.cs,0,sh.cs,sh.cs,c.PX[i]-cs/2,c.PY[i]-cs/2,cs,cs)}}
+      g.setTransform(rr*vv.sc,0,0,rr*vv.sc,X,Y);if(vv.rot)g.rotate(vv.rot);if(bgS[si]){const f=g.fillStyle;g.fillStyle=bgOf(SL[si].nm);g.fill(bgS[si]);g.fillStyle=f}g.fill(unit,'evenodd');g.setTransform(1,0,0,1,0,0)}
+    else{const sh=shS[si][l],k=rr/R0,v=sh.n>1?c.VV[i]%sh.n:0,cs=sh.cs*k;g.drawImage(sh.c,v*sh.cs,0,sh.cs,sh.cs,X-cs/2,Y-cs/2,cs,cs)}}
   g.globalAlpha=1;
 }
 function svg3D(W,T){
   const c=cloud3(W,W,T),out=[],MX=mixPrep(),img=S.d3col&&!MX.colOn,NO=c.ord.length,V=new Float32Array(NO);
-  for(let j=0;j<NO;j++){const i=c.ord[j];V[j]=mixV(MX,c.VV[i]/255,c.WL[i],c.CC[i],(c.PZ[i]-c.zmin)/c.zr)}const cuts=qcuts(MX,V,NO);
-  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LV2[i],si=MX.n>1?bandC(cuts,V[j]):0,rw=MX.rows[si],rr=c.r*c.L.sz[l]*c.PK[i],st=DOTS[rw.nm]||DOTS.circle,op=f3(c.AL[i]*((.62+.38*dn)*(1-c.F)+c.F)),fc=img&&c.CC[i]>=0?hexOf(c.CC[i]):MX.colOn?rw.c:c.L.cols[l];
-    out.push(`<g transform="translate(${f3(c.PX[i])} ${f3(c.PY[i])})" fill-opacity="${op}">${st.bg?`<path d="${st.bg(rr)}" fill="${bgOf(rw.nm)}"/>`:''}<path d="${st.d(rr)}" fill-rule="evenodd" fill="${fc}"/></g>`)}
+  for(let j=0;j<NO;j++){const i=c.ord[j];V[j]=mixV(MX,c.VV[i]/255,c.WL[i],c.CC[i],(c.PZ[i]-c.zmin)/c.zr)}const cuts=qcuts(MX,V,NO),P=lbPrep(W,W),lo=[0,0,1],c3=morphGeom(W,W).s/R3();
+  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LV2[i],si=MX.n>1?bandC(cuts,V[j]):0,rw=MX.rows[si];let rr=c.r*c.L.sz[l]*c.PK[i],X=c.PX[i],Y=c.PY[i];if(P){lbAt(P,X,Y,rr,c3*c.PK[i],lo);X=lo[0];Y=lo[1];rr*=lo[2]}if(rr<.05)continue;const st=DOTS[rw.nm]||DOTS.circle,op=f3(c.AL[i]*((.62+.38*dn)*(1-c.F)+c.F)),fc=img&&c.CC[i]>=0?hexOf(c.CC[i]):MX.colOn?rw.c:c.L.cols[l];
+    out.push(`<g transform="translate(${f3(X)} ${f3(Y)})" fill-opacity="${op}">${st.bg?`<path d="${st.bg(rr)}" fill="${bgOf(rw.nm)}"/>`:''}<path d="${st.d(rr)}" fill-rule="evenodd" fill="${fc}"/></g>`)}
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}"><rect width="${W}" height="${W}" fill="${col.bg}"/>${out.join('')}</svg>`;
 }
 function fillLv(L,F){if(F<=0)return L;
   const single=L.cols.every(c=>c===L.cols[0]),base=toRGB(L.cols[0]),mx=(a,b,t)=>'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*t)).join(',')+')';
   return {sz:L.sz.map(z=>z+(1-z)*F),cols:single?L.cols.map((c,l)=>{const t=l/(LV-1),sh=t<.6?mx(base,[0,0,0],(.6-t)/.6*.55*F):mx(base,[255,255,255],(t-.6)/.4*.3*F);return sh}):L.cols}}
+/* ---------- background, layer blur and refine ---------- */
+let noBg=false;
+function bgFill(g,W,H){if(noBg)g.clearRect(0,0,W,H);else{g.fillStyle=col.bg;g.fillRect(0,0,W,H)}}
+/* Layer blur: a line from point A to point B across the stage, each end 0..100.
+   100 packs the dots with no gaps, 50 leaves them alone, 0 scatters them far apart; values blend along the line like Figma's progressive blur. */
+function lbPrep(W,H){if(!S.lb||LK())return null;const {s,x0,y0}=morphGeom(W,H),ax=x0+S.lbA.x*s,ay=y0+S.lbA.y*s,dx=x0+S.lbB.x*s-ax,dy=y0+S.lbB.y*s-ay;return {ax,ay,dx,dy,L2:dx*dx+dy*dy||1,vs:S.lbS/100,ve:S.lbE/100,x0,y0}}
+function lbAt(P,x,y,r,cell,o){
+  const t=Math.max(0,Math.min(1,((x-P.ax)*P.dx+(y-P.ay)*P.dy)/P.L2)),v=P.vs+(P.ve-P.vs)*t;
+  if(v>=.5){const p=(v-.5)*2,rp=Math.max(r,cell*.74);o[0]=x;o[1]=y;o[2]=r>1e-6?1+(rp/r-1)*p:0;return}
+  // scatter: a smooth pseudo-random field, so dots drift smoothly instead of jumping while they morph
+  const u=1-v*2,gx=(x-P.x0)/cell,gy=(y-P.y0)/cell,a=3.1*(Math.sin(gx*1.73+gy*.91)+Math.sin(gy*2.31-gx*1.13+1.3)),m=.25+.75*(.5+.5*Math.sin(gx*2.93+gy*3.71+.7)),d=u*u*cell*6*m;
+  o[0]=x+Math.cos(a)*d;o[1]=y+Math.sin(a)*d;o[2]=1-.55*u;
+}
+/* Refine: draw the dots on a clear layer, blur it and cut it at half strength, so neighbouring dots melt into one smooth solid */
+const offC=document.createElement('canvas'),offG=offC.getContext('2d');
+function render(g,W,H,T){
+  if(!S.refine){draw(g,W,H,T);return}
+  if(offC.width!==W||offC.height!==H){offC.width=W;offC.height=H}
+  noBg=true;try{draw(offG,W,H,T)}finally{noBg=false}
+  const cell=morphGeom(W,H).s/(LK()?S.lres:S.d3?R3():S.res);
+  document.getElementById('gooB').setAttribute('stdDeviation',f3(Math.max(.8,Math.min(14,cell*.55))));
+  g.fillStyle=col.bg;g.fillRect(0,0,W,H);g.filter='url(#goo)';g.drawImage(offC,0,0);g.filter='none';
+}
 function morphGeom(W,H){const s=Math.min(W,H)*.94;return {s,x0:(W-s)/2,y0:(H-s)/2,cell:s/(LK()?S.lres:S.res)}}
 const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 function localU(i,T){if(phase!=='transit')return 1;const span=1-S.stag;return span<=0?(T>=DL[i]?1:0):Math.min(1,Math.max(0,(T-DL[i])/span))}
@@ -684,7 +793,7 @@ function linkedGeom(W,H,T){
   return {X,Y,r,nk,K};
 }
 function drawLinked(g,W,H,T){
-  g.fillStyle=col.bg;g.fillRect(0,0,W,H);const {X,Y,r,nk,K}=linkedGeom(W,H,T);g.fillStyle=col.dot;
+  bgFill(g,W,H);const {X,Y,r,nk,K}=linkedGeom(W,H,T);g.fillStyle=col.dot;
   g.beginPath();for(let i=0;i<n;i++){const ri=r*K[i];g.moveTo(X[i]+ri,Y[i]);g.arc(X[i],Y[i],ri,0,6.2832)}g.fill();
   g.beginPath();for(let q=0;q<nk.length;q+=4)neck(g,X[nk[q]],Y[nk[q]],X[nk[q+1]],Y[nk[q+1]],r*(K[nk[q]]+K[nk[q+1]])/2,nk[q+2],nk[q+3]);g.fill();
 }
@@ -697,21 +806,25 @@ function linkedSvg(W,T){
 function draw(g,W,H,T){
   if(LK())return drawLinked(g,W,H,T);
   if(S.d3)return draw3D(g,W,H,T);
-  g.fillStyle=col.bg;g.fillRect(0,0,W,H);
+  bgFill(g,W,H);
   const {s,x0,y0,cell}=morphGeom(W,H),R=S.res,L=levels('morph'),MX=mixPrep(),shs=MX.rows.slice(0,MX.n).map(r=>L.cols.map((c,l)=>sheet(r.nm,MX.colOn?r.c:c,cell*S.size/2*L.sz[l],0))),o=[0,0,1,0,-1];
   const XS=new Float32Array(n),YS=new Float32Array(n),LL=new Uint8Array(n),HV=new Float32Array(n),V=MX.n>1?new Float32Array(n):null;
   for(let i=0;i<n;i++){pos(i,T,o);const cx=Math.floor(o[0]*R),cy=Math.floor(o[1]*R);let x=o[0],y=o[1];
     if(S.snap){x=(cx+.5)/R;y=(cy+.5)/R}XS[i]=x0+x*s;YS[i]=y0+y*s;LL[i]=lev(o[2]);HV[i]=hash(cx,cy);if(V)V[i]=mixV(MX,hash(cx*7+3,cy*13+17),o[2],o[4],o[2])}
-  const cuts=V?qcuts(MX,V,n):null;
-  for(let i=0;i<n;i++){const sh=shs[V?bandC(cuts,V[i]):0][LL[i]];stamp(g,sh,vpick(sh.n,HV[i]),XS[i],YS[i],cell)}
+  const cuts=V?qcuts(MX,V,n):null,P=lbPrep(W,H),lo=[0,0,1];
+  for(let i=0;i<n;i++){const sh=shs[V?bandC(cuts,V[i]):0][LL[i]];
+    if(P){lbAt(P,XS[i],YS[i],cell*S.size/2*L.sz[LL[i]],cell,lo);stamp(g,sh,vpick(sh.n,HV[i]),lo[0],lo[1],cell,lo[2])}
+    else stamp(g,sh,vpick(sh.n,HV[i]),XS[i],YS[i],cell)}
 }
 function morphItems(W,H,T){
   const {s,x0,y0,cell}=morphGeom(W,H),R=S.res,o=[0,0,1,0,-1],items=[],L=levels('morph'),MX=mixPrep(),SL=MX.rows.slice(0,MX.n),nv=SL.map(r=>variants(r.nm).length);
   const V=new Float32Array(n),tmp=[];
   for(let i=0;i<n;i++){pos(i,T,o);const cx=Math.floor(o[0]*R),cy=Math.floor(o[1]*R);let x=o[0],y=o[1];if(S.snap){x=(cx+.5)/R;y=(cy+.5)/R}
     V[i]=mixV(MX,hash(cx*7+3,cy*13+17),o[2],o[4],o[2]);tmp.push([x0+x*s,y0+y*s,lev(o[2]),hash(cx,cy)])}
-  const cuts=qcuts(MX,V,n);
-  for(let i=0;i<n;i++){const si=MX.n>1?bandC(cuts,V[i]):0,t=tmp[i];items.push([t[0],t[1],si*LV+t[2],vpick(nv[si],t[3])])}
+  const cuts=qcuts(MX,V,n),P=lbPrep(W,H),lo=[0,0,1];
+  for(let i=0;i<n;i++){const si=MX.n>1?bandC(cuts,V[i]):0,t=tmp[i];if(L.sz[t[2]]<=.001)continue;
+    if(P){lbAt(P,t[0],t[1],cell*S.size/2*L.sz[t[2]],cell,lo);items.push([lo[0],lo[1],si*LV+t[2],vpick(nv[si],t[3]),lo[2]])}
+    else items.push([t[0],t[1],si*LV+t[2],vpick(nv[si],t[3])])}
   return {items,r:cell*S.size/2,sp:cell,kinds:SL.flatMap(r=>L.cols.map((c,l)=>({color:MX.colOn?r.c:c,base:0,s:L.sz[l],st:r.nm})))};
 }
 
@@ -725,7 +838,7 @@ function hud(now){
   const T=prog(now),ai=layout.indexOf(A),bi=layout.indexOf(B);
   $('#ab').textContent=B>=0?`A / ${nm(A)} [${pad(ai)}] → B / ${nm(B)} [${pad(bi)}]`:`A / ${nm(A)} [${pad(ai)}]`;
   $('#cyc').textContent='Cycle '+String(cycle).padStart(4,'0');
-  $('#st').textContent=phase==='transit'?'Preloaded / points in transit':loop?'Target hold':'Target hold / loop stopped';
+  $('#st').textContent=paused?'Paused':phase==='transit'?'Preloaded / points in transit':loop?'Target hold':'Target hold / loop stopped';
   $('#pct').textContent=Math.round(T*100)+'%';
   $('#bar').style.width=(phase==='transit'?T*100:100)+'%';
   $('#pts').textContent=`${n.toLocaleString()} ${phase==='transit'?'moving points':'points / frame held'} / A ${pad(ai)}${B>=0?' → B '+pad(bi):''}`;
@@ -835,7 +948,7 @@ function addHist(i){
 strip.addEventListener('click',e=>{const b=e.target.closest('.hi');if(b)morphTo(+b.dataset.i)});
 
 /* ---------- controls ---------- */
-const fmt={hold:v=>v.toFixed(1)+' s',dur:v=>v.toFixed(1)+' s',stag:v=>Math.round(v*100)+'%',disp:v=>Math.round(v*100)+'%',res:v=>v+' × '+v,size:v=>Math.round(v*100)+'%',
+const fmt={hold:v=>v.toFixed(1)+' s',dur:v=>v.toFixed(1)+' s',stag:v=>Math.round(v*100)+'%',disp:v=>Math.round(v*100)+'%',res:v=>v+' × '+v+' · '+(Math.min(stage.clientWidth||600,stage.clientHeight||600)*.94/(S.d3?Math.min(v,160):v)).toFixed(1)+' px',d3yaw:v=>v+'°',d3roll:v=>v+'°',lbS:v=>Math.round(v)+'',lbE:v=>Math.round(v)+'',size:v=>Math.round(v*100)+'%',
   picon:v=>Math.round(v*100)+'%',pcell:v=>v+' px',psp:v=>Math.round(1/v)+' / cell',psize:v=>Math.round(v*100)+'%',pin:v=>v.toFixed(2),pgap:v=>v.toFixed(3),pwave:v=>Math.round(v*100)+'%',dspread:v=>Math.round(v*100)+'%',ddepth:v=>Math.round(v*100)+'%',lres:v=>v+' × '+v,pfap:v=>Math.round(v*100)+'%',pfzoom:v=>'about '+Math.max(1,Math.round(v*S.pfap))+' fringe orders',pfexp:v=>v.toFixed(1),pfspec:v=>Math.round(v*100)+'%',pfbal:v=>Math.round(v*100)+'%',pfcut:v=>Math.round(v*100)+'%',pfband:v=>v.toFixed(1)+'×',pfgrid:v=>v+' across',d3depth:v=>Math.round(v*100)+'%',d3bev:v=>v?Math.round(v*100)+'%':'Sharp',d3tap:v=>(v>0?'Back ':v<0?'Front ':'')+Math.round(Math.abs(v)*100)+'%',d3wall:v=>v<=1?'Solid':'Every '+v+' layers',d3spd:v=>(1/v).toFixed(1)+' s a turn',d3tilt:v=>v+'°',d3light:v=>Math.round(v*100)+'%',neck:v=>Math.round(v*100)+'%'};
 const dotPick=$('#dotPick');
 dotPick.innerHTML=Object.entries(DOTS).map(([k,st])=>{const vs=variants(k);
@@ -893,6 +1006,9 @@ function syncUI(){
   if($('#rampBar'))rampUI();
   $('#b3d').setAttribute('aria-pressed',!!S.d3);$('#b3d').textContent='3D: '+(S.d3?'on':'off');stage.classList.toggle('d3',!!S.d3);
   grid.classList.toggle('nums',S.nums);$('#bNums').textContent=S.nums?'Hide numbers':'Show numbers';
+  $('#lbBody').hidden=!S.lb;$('#ureadRow').hidden=!ICONS.some(c=>c.up&&!c.gone);
+  const vw=S.d3mo==='still'&&!S.d3roll?Object.keys(VIEWS).find(k=>VIEWS[k][0]===S.d3tilt&&VIEWS[k][1]===S.d3yaw):null;
+  for(const b of $$('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===vw);
 }
 for(const el of $$('[data-k]'))el.addEventListener('input',()=>{
   const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:(el.type==='range'||el.hasAttribute('data-num'))?+el.value:el.value;
@@ -909,11 +1025,13 @@ let lastFull=FILL3()>=.99;const fullCh=()=>{const f=FILL3()>=.99,c=f!==lastFull;
 function set3D(v){S.d3=v;save();syncUI();if(phase!=='idle')morphTo(B>=0?B:A);dirty=true}
 $('#b3d').onclick=()=>set3D(!S.d3);
 stage.addEventListener('pointerdown',e=>{if(!S.d3)return;dragging={x:e.clientX,y:e.clientY,a:dragOff,t:S.d3tilt};stage.classList.add('drag');stage.setPointerCapture(e.pointerId)});
-stage.addEventListener('pointermove',e=>{if(!dragging)return;dragOff=dragging.a+(e.clientX-dragging.x)*.012;S.d3tilt=Math.max(-45,Math.min(45,Math.round(dragging.t-(e.clientY-dragging.y)*.25)));dirty=true});
-const endDrag=()=>{if(!dragging)return;dragging=null;stage.classList.remove('drag');save();syncUI()};
+stage.addEventListener('pointermove',e=>{if(!dragging)return;dragOff=dragging.a+(e.clientX-dragging.x)*.012;S.d3tilt=Math.max(-90,Math.min(90,Math.round(dragging.t-(e.clientY-dragging.y)*.25)));dirty=true});
+const wrap180=v=>{v=((v+180)%360+360)%360-180;return Math.round(v)};
+const endDrag=()=>{if(!dragging)return;dragging=null;stage.classList.remove('drag');S.d3yaw=wrap180(S.d3yaw+dragOff/DEG);dragOff=0;save();syncUI()};
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 $('#bNums').onclick=()=>{S.nums=!S.nums;save();syncUI()};
-const setLoop=v=>{loop=v;$('#bLoop').textContent=loop?'Stop morph loop':'Start morph loop';$('#bLoop').classList.toggle('out',!loop);if(loop&&phase==='hold')holdUntil=performance.now()+300};
+const LOOPI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.5V7A3.5 3.5 0 0 1 6 3.5h6.5M10.5 1.5l2 2-2 2M13.5 8.5V9A3.5 3.5 0 0 1 10 12.5H3.5M5.5 14.5l-2-2 2-2"/></svg>';
+const setLoop=v=>{loop=v;$('#bLoop').innerHTML=LOOPI+(loop?'Looping':'Loop off');$('#bLoop').setAttribute('aria-pressed',loop);if(loop&&phase==='hold')holdUntil=clk+300};
 $('#bLoop').onclick=()=>setLoop(!loop);
 $('#bNew').onclick=()=>{newLayout();if(!loop)morphTo(layout[0])};
 $('#bOnce').onclick=()=>morphTo(pickNext());
@@ -921,7 +1039,7 @@ $('#bPres').onclick=async()=>{try{await stage.requestFullscreen()}catch(e){toast
 addEventListener('keydown',e=>{
   if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey)return;
   const k=e.key.toLowerCase();
-  if(e.code==='Space'){e.preventDefault();setLoop(!loop)}else if(k==='n')$('#bNew').click();else if(k==='m')$('#bOnce').click();else if(k==='3')set3D(!S.d3);
+  if(e.code==='Space'){e.preventDefault();setLoop(!loop)}else if(k==='p')setPause(!paused);else if(k==='n')$('#bNew').click();else if(k==='m')$('#bOnce').click();else if(k==='3')set3D(!S.d3);
 });
 let tt;function toast(m){const t=$('#toast');t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>t.textContent='',5000)}
 
@@ -937,14 +1055,20 @@ async function saveFile(name,data){
   try{await dl.save({filename:name,data});toast('Saved '+name)}catch(e){toast(e&&e.code==='declined'?'Save cancelled.':'Could not save: '+(e&&e.message||'unavailable'))}
 }
 const toPng=(c,name)=>c.toBlob(b=>b&&saveFile(name,b),'image/png');
-$('#bPng').onclick=()=>{const c=document.createElement('canvas');
-  c.width=c.height=2048;draw(c.getContext('2d'),2048,2048,prog(performance.now()));
-  toPng(c,base()+'.png')};
-$('#bSvg').onclick=()=>{
-  if(LK())saveFile(base()+'.svg',linkedSvg(1024,prog(performance.now())));
-  else if(S.d3)saveFile(base()+'.svg',svg3D(1024,prog(performance.now())));
-  else{const M=morphItems(1024,1024,prog(performance.now()));saveFile(base()+'.svg',dotsSvg(1024,1024,col.bg,M.items,M.kinds,M.r,M.sp))}
-};
+const pngCanvas=()=>{const c=document.createElement('canvas');c.width=c.height=2048;render(c.getContext('2d'),2048,2048,prog(clk));return c};
+const svgNow=()=>{const T=prog(clk);if(LK())return linkedSvg(1024,T);if(S.d3)return svg3D(1024,T);const M=morphItems(1024,1024,T);return dotsSvg(1024,1024,col.bg,M.items,M.kinds,M.r,M.sp)};
+$('#bPng').onclick=()=>toPng(pngCanvas(),base()+'.png');
+$('#bSvg').onclick=()=>{saveFile(base()+'.svg',svgNow());if(S.refine)toast('SVG keeps the separate dots. Refine shows in PNG and recordings.')};
+/* copy: SVG as text (Figma pastes it as vectors) or PNG as an image */
+const cpMenu=$('#cpMenu'),bCopy=$('#bCopy');
+const cpShow=v=>{cpMenu.hidden=!v;bCopy.setAttribute('aria-expanded',v)};
+bCopy.onclick=()=>cpShow(cpMenu.hidden);
+document.addEventListener('pointerdown',e=>{if(!cpMenu.hidden&&!e.target.closest('.cpw'))cpShow(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cpMenu.hidden){cpShow(false);bCopy.focus()}});
+cpMenu.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;cpShow(false);
+  try{if(b.dataset.copy==='svg'){await navigator.clipboard.writeText(svgNow());toast('Copied as SVG. Paste into Figma for editable vectors.')}
+    else{const c=pngCanvas();await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>c.toBlob(r,'image/png'))})]);toast('Copied as PNG.')}}
+  catch(err){toast("Couldn't copy in this view. Use the SVG or PNG download instead.")}});
 let rec=null,chunks=[],recStart=0;
 $('#bRec').onclick=()=>{
   if(rec){rec.stop();return}
@@ -959,16 +1083,64 @@ $('#bRec').onclick=()=>{
 /* ---------- loop ---------- */
 let lastNow=0;
 function frame(now){
-  requestAnimationFrame(frame);const dt=Math.min(100,now-(lastNow||now));lastNow=now;
-  if(D3()){if(S.d3mo!=='still'&&!dragging)spinPh+=dt/1000*2*Math.PI*S.d3spd;dirty=true}
-  if(phase==='transit'){if(now-t0>=S.dur*1000)arrive(now);dirty=true}
-  else if(loop&&phase==='hold'&&now>=holdUntil)morphTo(pickNext());
-  if(dirty||rec){draw(ctx,cv.width,cv.height,prog(now));dirty=false}
-  if(now-hudT>90){hudT=now;hud(now);if(rec)$('#bRec').textContent='Stop recording · '+((now-recStart)/1000).toFixed(1)+' s'}
+  requestAnimationFrame(frame);const dt=Math.min(100,now-(lastNow||now));lastNow=now;const real=now;
+  if(!paused)clk+=dt;now=clk;
+  if(D3()&&!paused){if(S.d3mo!=='still'&&!dragging)spinPh+=dt/1000*2*Math.PI*S.d3spd;dirty=true}
+  if(!paused){if(phase==='transit'){if(now-t0>=S.dur*1000)arrive(now);dirty=true}
+  else if(loop&&phase==='hold'&&now>=holdUntil)morphTo(pickNext());}
+  if(dirty||rec){render(ctx,cv.width,cv.height,prog(now));overlays();dirty=false}
+  if(real-hudT>90){hudT=real;hud(now);if(rec)$('#bRec').textContent='Stop recording · '+((real-recStart)/1000).toFixed(1)+' s'}
+}
+
+/* ---------- light and dark ---------- */
+const root=document.documentElement,TK='iconmorph.theme';
+const SUN='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/></svg>',MOON='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 1 1 6.4 2.5a4.4 4.4 0 0 0 7.1 7.1Z"/></svg>';
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function themeBtn(){const d=isDark();$('#bTheme').innerHTML=d?SUN:MOON;$('#bTheme').setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')}
+$('#bTheme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem(TK,t)}catch(e){}
+  if(S.mode==='paper'&&t==='dark')S.mode='night';else if(S.mode==='night'&&t==='light')S.mode='paper';save();syncUI();readCols();themeBtn()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeBtn);themeBtn();
+
+/* ---------- pause ---------- */
+const PAUSEI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9" stroke-width="2"/></svg>',PLAYI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8Z" fill="currentColor"/></svg>';
+function setPause(v){paused=v;const b=$('#bPause');b.innerHTML=v?PLAYI:PAUSEI;b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'Play':'Pause');dirty=true;hud(clk)}
+$('#bPause').onclick=()=>setPause(!paused);
+
+/* ---------- 3D view presets and compass ---------- */
+function setView(t,y){S.d3tilt=t;S.d3yaw=y;S.d3roll=0;S.d3mo='still';spinPh=0;dragOff=0;save();syncUI();dirty=true}
+$('#views').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(...VIEWS[b.dataset.view])});
+const giz=$('#giz'),AX=[['x',[1,0,0],'#e5484d'],['y',[0,-1,0],'#30a46c'],['z',[0,0,1],'#3e63dd']],GV={'+x':[0,-90],'-x':[0,90],'+y':[-90,0],'-y':[90,0],'+z':[0,0],'-z':[0,180]};
+giz.innerHTML='<circle class="bgc" r="47"/>'+AX.map(([k,,c])=>`<line class="ax" id="gl${k}" stroke="${c}"/>`).join('')+'<g id="gEnds">'+AX.map(([k,,c])=>`<g class="end" data-v="+${k}" role="button" aria-label="View from +${k.toUpperCase()}"><circle r="9" fill="${c}"/><text fill="#fff">${k.toUpperCase()}</text></g><g class="end" data-v="-${k}" role="button" aria-label="View from −${k.toUpperCase()}"><circle r="6.5" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="1.2"/></g>`).join('')+'</g>';
+const gEnds=giz.querySelector('#gEnds'),GR=[0,0,0];let gOrder='';
+function gizmo(){const v=view3(),L=33,zs=[];
+  for(const [k,d] of AX){rot3(d[0],d[1],d[2],v,GR);const x=GR[0]*L,y=GR[1]*L;const ln=giz.querySelector('#gl'+k);ln.setAttribute('x2',f3(x));ln.setAttribute('y2',f3(y));
+    gEnds.querySelector(`[data-v="+${k}"]`).setAttribute('transform',`translate(${f3(x)} ${f3(y)})`);gEnds.querySelector(`[data-v="-${k}"]`).setAttribute('transform',`translate(${f3(-x)} ${f3(-y)})`);
+    zs.push(['+'+k,GR[2]],['-'+k,-GR[2]])}
+  zs.sort((a,b)=>a[1]-b[1]);const ord=zs.map(z=>z[0]).join();if(ord!==gOrder){gOrder=ord;for(const [k] of zs)gEnds.append(gEnds.querySelector(`[data-v="${k}"]`))}}
+giz.addEventListener('pointerdown',e=>e.stopPropagation());
+giz.addEventListener('click',e=>{const g=e.target.closest('[data-v]');if(g)setView(...GV[g.dataset.v])});
+$('#bPause').addEventListener('pointerdown',e=>e.stopPropagation());
+
+/* ---------- layer blur points on the stage ---------- */
+const lbo=$('#lbo');let lbDrag=null;
+const stageGeom=()=>{const w=stage.clientWidth,h=stage.clientHeight,s=Math.min(w,h)*.94;return {s,x0:(w-s)/2,y0:(h-s)/2}};
+for(const h of $$('.lbh')){
+  h.addEventListener('pointerdown',e=>{e.stopPropagation();lbDrag=h.dataset.h;h.setPointerCapture(e.pointerId)});
+  h.addEventListener('pointermove',e=>{if(lbDrag!==h.dataset.h)return;const r=stage.getBoundingClientRect(),G=stageGeom(),cl=v=>Math.max(-.1,Math.min(1.1,v));
+    S['lb'+lbDrag]={x:f3(cl((e.clientX-r.left-G.x0)/G.s)),y:f3(cl((e.clientY-r.top-G.y0)/G.s))};dirty=true});
+  const end=()=>{if(lbDrag){lbDrag=null;save()}};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
+$('#lbReset').onclick=()=>{S.lbA={...DEF.lbA};S.lbB={...DEF.lbB};save();dirty=true};
+function overlays(){
+  giz.toggleAttribute('hidden',!S.d3);if(S.d3)gizmo();
+  const on=S.lb&&!LK();lbo.toggleAttribute('hidden',!on);if(!on)return;
+  const G=stageGeom(),ax=G.x0+S.lbA.x*G.s,ay=G.y0+S.lbA.y*G.s,bx=G.x0+S.lbB.x*G.s,by=G.y0+S.lbB.y*G.s,ln=$('#lbLine');
+  ln.setAttribute('x1',ax);ln.setAttribute('y1',ay);ln.setAttribute('x2',bx);ln.setAttribute('y2',by);
+  $('#lbHA').setAttribute('transform',`translate(${ax} ${ay})`);$('#lbHB').setAttribute('transform',`translate(${bx} ${by})`);
+  $('#lbTA').textContent=Math.round(S.lbS);$('#lbTB').textContent=Math.round(S.lbE);
 }
 
 /* ---------- boot ---------- */
-syncUI();readCols();
+setPause(false);setLoop(loop);syncUI();readCols();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readCols);
 new MutationObserver(readCols).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
 document.addEventListener('fullscreenchange',()=>{dirty=pdirty=true});

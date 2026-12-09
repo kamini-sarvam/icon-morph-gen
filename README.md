@@ -6,6 +6,10 @@ A dot-matrix icon tool. Pick filled or line icons, or upload your own, and watch
 - Mix styles and map them by image brightness, highlight and shadow, or depth
 - Halftone density gradient with an editable colour ramp
 - 3D: inflate or extrude any icon into a spinning dot surface, with extrusion depth, bevel, taper, faces and side-wall spacing
+- 3D view compass on the stage and view presets (front, back, left, right, top, bottom, iso), with X, Y and Z angle controls
+- Pause and play any time (P), light and dark mode, and Copy as SVG or PNG
+- Halftone effects: halftone size, stipple, ordered dither, grain, wave, ripple rings, line screen; colour ramps from the Sarvam palette
+- Refine smooths the dots into a solid shape; progressive layer blur packs or scatters dots between two points on the stage
 - Upload, drag in or paste images and SVG code
 - Export PNG, SVG or a WebM recording
 - Every colour picker opens the Sarvam colour library (11 families, 50 to 950), with recent colours, a hex field and a custom picker
