@@ -61,17 +61,22 @@ for (const comp of names) {
     if (!C) { skipped.push(name); continue; }
     const svg = renderToStaticMarkup(React.createElement(C, { size: 24 }));
     const vb = (attr(svg, 'viewBox') || '0 0 24 24').split(/[\s,]+/).map(Number), k = 256 / Math.max(vb[2], vb[3]);
-    const ds = [];
-    for (const tag of svg.match(/<(path|circle|ellipse|rect)\b[^>]*>/g) || []) {
+    // Central draws each icon as a mask: a black square, then the icon's shapes in white inside a <g>.
+    // Only those inner shapes are the icon; the square and the masked rectangle are not.
+    const mk = svg.match(/<mask\b[^>]*>([\s\S]*?)<\/mask>/), body = mk ? (mk[1].match(/<g\b[^>]*>([\s\S]*)<\/g>/) || [, ''])[1] : svg;
+    const ds = [], eo = [];
+    for (const tag of body.match(/<(path|circle|ellipse|rect)\b[^>]*>/g) || []) {
         const fill = attr(tag, 'fill'), stroke = attr(tag, 'stroke');
         if (fill === 'none' || (stroke && stroke !== 'none' && !fill)) continue; // outline-only strokes cannot be filled with dots
+        if (fill && /^(#000|#000000|black)$/i.test(fill)) continue; // a black shape would be a cut-out; none in Central today
         const d = shapeToPath(tag); if (!d) continue;
         ds.push(svgpath(d).translate(-vb[0], -vb[1]).scale(k).round(2).toString());
+        eo.push(/evenodd/.test(attr(tag, 'fill-rule') || '') ? 1 : 0);
     }
     if (!ds.length) { skipped.push(name); continue; }
     const info = index[comp] || index[name] || {};
     const tags = [name.replace(/-/g, ' '), ...(info.tags || info.keywords || [])].join(' ');
-    rows.push([name, 'central icons', tags, ds]);
+    rows.push(eo.some(Boolean) ? [name, 'central icons', tags, ds, eo] : [name, 'central icons', tags, ds]);
 }
 if (wanted) { const miss = [...wanted].filter(w => !found.has(w)); if (miss.length) console.log(`Not found in Central: ${miss.join(', ')}`); }
 writeFileSync(join(root, 'central-icons.json'), JSON.stringify(rows));

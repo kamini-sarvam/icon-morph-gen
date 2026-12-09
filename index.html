@@ -669,8 +669,8 @@ let n=0,FX=new Float32Array(0),FY=FX,TX=FX,TY=FX,OX=FX,OY=FX,DL=FX,FW=FX,TW=FX,F
 const cache=new Map();
 
 /* ---------- icons ---------- */
-const svgOf=i=>ICONS[i].up?`<span class="upi" style="--m:url(${ICONS[i].thumb})" aria-hidden="true"></span>`:`<svg viewBox="0 0 256 256" aria-hidden="true">${(LN()&&ICONS[i].dsL?ICONS[i].dsL:ICONS[i].ds).map(d=>`<path d="${esc(d)}"/>`).join('')}</svg>`;
-const pathsOf=(i,line)=>line&&ICONS[i].dsL?(ICONS[i].pL||(ICONS[i].pL=(ICONS[i].dsL||[]).map(d=>new Path2D(d)))):(ICONS[i].p||(ICONS[i].p=ICONS[i].ds.map(d=>new Path2D(d))));
+const svgOf=i=>ICONS[i].up?`<span class="upi" style="--m:url(${ICONS[i].thumb})" aria-hidden="true"></span>`:`<svg viewBox="0 0 256 256" aria-hidden="true">${(LN()&&ICONS[i].dsL?ICONS[i].dsL:ICONS[i].ds).map((d,k)=>`<path d="${esc(d)}"${!LN()&&ICONS[i].eo&&ICONS[i].eo[k]?' fill-rule="evenodd"':''}/>`).join('')}</svg>`;
+const pathsOf=(i,line)=>line&&ICONS[i].dsL?(ICONS[i].pL||(ICONS[i].pL=(ICONS[i].dsL||[]).map(d=>new Path2D(d)))):(ICONS[i].p||(ICONS[i].p=ICONS[i].ds.map((d,k)=>{const p=new Path2D(d);if(ICONS[i].eo&&ICONS[i].eo[k])p.eo=1;return p})));
 let linePromise=null;
 function loadLine(){return linePromise||(linePromise=fetch('icons-line.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(rows=>{rows.forEach((ds,i)=>{if(ICONS[i])ICONS[i].dsL=ds})}).catch(e=>{linePromise=null;toast('The line icons did not load. Pick Linked again to retry.')}))}
 const oc=document.createElement('canvas'),ox=oc.getContext('2d',{willReadFrequently:true});
@@ -679,7 +679,7 @@ const SS=4,FIT=.84;
 function coverOf(i,R,fit=FIT,line=LN(),shp=false){
   const W=R*SS;oc.width=oc.height=W;ox.clearRect(0,0,W,W);const ic=ICONS[i];
   if(ic.up){const s2=W*fit;ox.drawImage(shp&&ic.shape?ic.shape:ic.ink,(W-s2)/2,(W-s2)/2,s2,s2)}
-  else{const sc=W/256*fit,off=W*(1-fit)/2;ox.setTransform(sc,0,0,sc,off,off);ox.fillStyle='#000';for(const p of pathsOf(i,line))ox.fill(p);ox.setTransform(1,0,0,1,0,0)}
+  else{const sc=W/256*fit,off=W*(1-fit)/2;ox.setTransform(sc,0,0,sc,off,off);ox.fillStyle='#000';for(const p of pathsOf(i,line))ox.fill(p,p.eo?'evenodd':'nonzero');ox.setTransform(1,0,0,1,0,0)}
   const d=ox.getImageData(0,0,W,W).data,c=new Float32Array(R*R),n=SS*SS*255;
   for(let cy=0;cy<R;cy++)for(let cx=0;cx<R;cx++){let a=0;for(let y=0;y<SS;y++){let o=((cy*SS+y)*W+cx*SS)*4+3;for(let x=0;x<SS;x++,o+=4)a+=d[o]}c[cy*R+cx]=a/n}
   return c;
@@ -1563,7 +1563,7 @@ document.addEventListener('fullscreenchange',()=>{dirty=pdirty=true});
 fetch('icons.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(rows=>{
   ICONS=rows.map(([name,cat,tags,ds])=>({name,cat,tags,ds}));
   /* Central Icons you downloaded with tools/central.mjs (kept on your computer, not on the public site) */
-  return fetch('central-icons.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(cr=>{if(Array.isArray(cr))for(const [name,cat,tags,ds] of cr)if(Array.isArray(ds)&&ds.length)ICONS.push({name,cat:cat||'central icons',tags:tags||name,ds})})
+  return fetch('central-icons.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(cr=>{if(Array.isArray(cr))for(const [name,cat,tags,ds,eo] of cr)if(Array.isArray(ds)&&ds.length)ICONS.push({name,cat:cat||'central icons',tags:tags||name,ds,eo:Array.isArray(eo)?eo:null})})
   .then(()=>restoreUploads()).then(()=>{buildSets();return LN()?loadLine():null}).then(()=>{syncUI();filterPool();newLayout();setLoop(true);
   morphTo(layout[Math.random()*layout.length|0]);
   requestAnimationFrame(frame)});
