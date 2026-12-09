@@ -1,0 +1,14 @@
+# Icon Morph Gen
+
+A dot-matrix icon tool. Pick filled or line icons, or upload your own, and watch thousands of dots morph from one icon to the next.
+
+- Dot styles: circle, square, bandhani knot, sparkle, ring, stripes, plus, dot square, cross dot, five pixel tiles, and linked dots for line icons
+- Mix styles and map them by image brightness, highlight and shadow, or depth
+- Halftone density gradient with an editable colour ramp
+- 3D: inflate or extrude any icon into a spinning dot surface
+- Upload, drag in or paste images and SVG code
+- Export PNG, SVG or a WebM recording
+
+Open `index.html` through any static web server (it loads `icons.json` and `icons-line.json` beside it). On GitHub Pages it runs as is.
+
+Icons: [Phosphor Icons](https://phosphoricons.com) v2.1.1, MIT licence. Brand logos are left out.
