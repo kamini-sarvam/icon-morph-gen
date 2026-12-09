@@ -229,8 +229,21 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
 .hi:hover{color:#fff}
 </style>
 <main class="src">
-  <div class="bar cap"><span id="lyLbl">Source layout</span><span><button id="bNums" class="cap">Show numbers</button></span></div>
-  <div class="sheet"><div class="grid" id="grid"><p class="empty">Loading icons…</p></div></div>
+  <div class="bar cap"><span class="seg" role="group" aria-label="Source view"><button data-src="icons" aria-pressed="true">Icons</button><button data-src="tpl" aria-pressed="false">Templates</button></span><span class="bar-r"><span id="lyLbl">Source layout</span><button id="bNums" class="cap">Show numbers</button><button id="bTcol" class="cap" hidden>Use my colours</button></span></div>
+  <div class="sheet" id="sheet"><div class="grid" id="grid"><p class="empty">Loading icons…</p></div></div>
+  <div class="tpl" id="tpl" hidden>
+    <figure class="tf"><figcaption><b>10</b>Dot empty state<small>Light and dark</small></figcaption>
+      <div class="t-es">
+        <div class="es lt"><div class="es-h">Agents</div><canvas class="tc" data-tint="#8a8a86" data-tint2="#b1401d"></canvas><h4>No <span class="tnl"></span> yet</h4><p>Build a voice or chat agent from a template, or start from scratch.</p><div class="btns"><span class="b1">Create agent</span><span class="b2">Browse templates</span></div></div>
+        <div class="es dk"><div class="es-h">Agents</div><canvas class="tc" data-tint="#a3a3a0" data-tint2="#e8896a"></canvas><h4>No <span class="tnl"></span> yet</h4><p>Build a voice or chat agent from a template, or start from scratch.</p><div class="btns"><span class="b1">Create agent</span><span class="b2">Browse templates</span></div></div>
+      </div></figure>
+    <figure class="tf"><figcaption><b>07</b>Social post<small>1:1</small></figcaption>
+      <div class="t-so"><div class="t-top"><span>Sarvam · Launch</span><span class="tnu"></span></div><canvas class="tc" data-tint="#9ad9a8" data-tint2="#e8896a"></canvas><div class="t-hl"><span class="tnt"></span><em>now in 22 languages</em></div><div class="wm">sarvam</div></div></figure>
+    <figure class="tf"><figcaption><b>08</b>YouTube thumbnail<small>16:9</small></figcaption>
+      <div class="t-yt"><div class="t-top"><span>How-to · <span class="tnu"></span></span><span>EP 01</span></div><canvas class="tc" data-tint="#8fb3ff" data-tint2="#dfe8ff"></canvas><div class="t-hl">Build with <span class="tnl"></span><em>in Indus</em></div><div class="wm">sarvam</div><span class="dur">2:41</span></div></figure>
+    <figure class="tf"><figcaption><b>05</b>Email<small>Launch note</small></figcaption>
+      <div class="t-em"><div class="wm dark">sarvam</div><h4>Meet <span class="tnl"></span>.</h4><p>A new way to build with Sarvam, made in India for 22 Indian languages. Same open weights, ready in the platform today.</p><div class="btns"><span class="b1">Read the release notes</span><span class="b2">Open the platform</span></div><div class="em-hero"><canvas class="tc" data-tint="#b1401d" data-tint2="#e8896a"></canvas></div><div class="em-ft">You're getting this because you have a Sarvam account.</div></div></figure>
+  </div>
   <section class="hist">
     <div class="bar cap" style="border:0"><span>Generation history</span><span id="hcnt">0</span></div>
     <div class="strip" id="hist"></div>
@@ -380,13 +393,57 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 .lbo line{stroke:var(--sel);stroke-width:1.5;stroke-dasharray:4 4}
 .lbh{pointer-events:all;cursor:grab;touch-action:none}.lbh circle{fill:#fff;stroke:var(--sel);stroke-width:2.5}
 .lbh text{font:600 11px var(--mono);fill:var(--dot);text-anchor:middle;paint-order:stroke;stroke:var(--stage);stroke-width:3px}
+/* source panel: Icons / Templates switch */
+.src .bar{align-items:center}
+.seg{display:inline-flex;border:1px solid var(--sheet-line);border-radius:var(--r);padding:2px;gap:2px}
+.src .bar .seg button{border:0;min-height:26px;padding:0 10px;border-radius:7px;color:#a4a4a4}
+.src .bar .seg button[aria-pressed=true]{background:#f2f2f2;color:#0a0a0a}
+.bar-r{display:flex;align-items:center;gap:10px}
+/* templates */
+.tpl{flex:1;min-height:0;overflow:auto;padding:16px clamp(12px,3vw,28px) 28px;display:grid;gap:26px;align-content:start}
+.tf{margin:0;container-type:inline-size}
+.tf figcaption{display:flex;align-items:baseline;gap:8px;color:#d8d8d8;font-size:13px;font-weight:500;margin-bottom:8px}
+.tf figcaption b{font:500 11px var(--mono);color:#737373}.tf figcaption small{margin-left:auto;font:400 11px var(--mono);color:#737373}
+.tc{display:block;width:100%}
+.wm{font:700 6cqw/1 var(--font);letter-spacing:-.04em;color:#fff}.wm.dark{color:#1c1c1c;font-size:4cqw}
+.t-top{display:flex;justify-content:space-between;font:500 1.8cqw var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.6;border-bottom:1px solid #ffffff1f;padding-bottom:1.6cqw}
+.t-hl{font:400 6.4cqw/1.08 var(--font);letter-spacing:-.03em;color:#fff}.t-hl em{display:block;font-style:normal}
+.btns{display:flex;gap:1.6cqw;flex-wrap:wrap;justify-content:center}.btns span{border-radius:1.6cqw;padding:1.3cqw 2.4cqw;font-size:max(9px,2.3cqw);border:1px solid}
+/* 10 empty state */
+.t-es{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;overflow:hidden;border:1px solid #2a2a2a}
+.es{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 3cqw 5cqw}
+.es.lt{background:#fff;color:#1c1c1c}.es.dk{background:#141414;color:#ececec;border-left:1px solid #2a2a2a}
+.es-h{align-self:stretch;text-align:left;font-size:max(9px,2.3cqw);padding:2.2cqw 0;border-bottom:1px solid;border-color:inherit;opacity:.85}
+.es.lt .es-h{border-color:#e6e6e2}.es.dk .es-h{border-color:#2a2a2a}
+.es .tc{width:56%;aspect-ratio:1;margin:3cqw 0 1cqw}
+.es h4{margin:0;font-size:max(11px,3cqw);font-weight:500}.es p{margin:1cqw 0 3cqw;font-size:max(9px,2.2cqw);line-height:1.4;opacity:.7;max-width:34cqw}
+.es.lt .b1{background:#b1401d;border-color:#b1401d;color:#fff}.es.lt .b2{border-color:#dcdcd6}
+.es.dk .b1{background:#e8896a;border-color:#e8896a;color:#1c1c1c}.es.dk .b2{border-color:#333}
+/* 07 social, 08 youtube */
+.t-so,.t-yt{position:relative;border-radius:12px;overflow:hidden;color:#fff;padding:4cqw}
+.t-so{aspect-ratio:1;background:#12271d}.t-yt{aspect-ratio:16/9;background:#13234a}
+.t-so .tc,.t-yt .tc{position:absolute;right:2cqw;top:8cqw;width:62%;aspect-ratio:1}
+.t-yt .tc{width:50%;top:4cqw;right:3cqw}
+.t-so .t-hl,.t-yt .t-hl{position:absolute;left:4cqw;bottom:12cqw;max-width:70%}
+.t-so .t-hl em{color:#9ad9a8}.t-yt .t-hl em{color:#8fb3ff}
+.t-so .wm,.t-yt .wm{position:absolute;left:4cqw;bottom:4cqw}
+.t-yt .t-hl{bottom:11cqw;font-size:6cqw}.t-yt .wm{font-size:4.4cqw}
+.dur{position:absolute;right:2cqw;bottom:2cqw;background:#000000cc;font:500 max(9px,2cqw) var(--font);padding:.4cqw 1cqw;border-radius:4px}
+/* 05 email */
+.t-em{background:#fbfaf6;color:#1c1c1c;border-radius:12px;padding:6cqw 7cqw;background-image:linear-gradient(#00000008 1px,transparent 1px),linear-gradient(90deg,#00000008 1px,transparent 1px);background-size:4cqw 4cqw;background-position:-1px -1px}
+.t-em h4{margin:6cqw 0 2cqw;font:400 6.4cqw/1.08 var(--font);letter-spacing:-.03em}
+.t-em p{margin:0 0 3.5cqw;font-size:max(10px,2.6cqw);line-height:1.5;color:#55554f}
+.t-em .btns{justify-content:flex-start}.t-em .b1{background:#b1401d;border-color:#b1401d;color:#fff}.t-em .b2{border-color:#dcdcd6;background:#fff}
+.em-hero{margin-top:5cqw;border-radius:8px;background:#efece4;display:flex;justify-content:center;padding:3cqw 0;overflow:hidden}
+.em-hero .tc{width:48%;aspect-ratio:1}
+.em-ft{margin-top:5cqw;padding-top:3cqw;border-top:1px solid #e6e4dc;font-size:max(9px,2cqw);color:#8a8a84}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="gooB" stdDeviation="3"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -9"/></filter></svg>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const LS='iconmorph.v3';
-const DEF={set:'all',q:'',hold:1.2,dur:1.6,stag:.35,disp:.25,res:120,dot:'circle',size:.8,path:'scan',snap:true,next:'random',n:5,mode:'paper',nums:false,pat:false,lres:7,neck:.3,ibg:'#f2f2f2',ifg:'#2d2d2d',
+const DEF={set:'all',q:'',hold:1.2,dur:1.6,stag:.35,disp:.25,res:120,dot:'circle',size:.8,path:'scan',snap:true,next:'random',n:5,mode:'paper',nums:false,srcv:'icons',tcol:true,pat:false,lres:7,neck:.3,ibg:'#f2f2f2',ifg:'#2d2d2d',
   dens:'size',dramp:'auto',dspread:.05,ddepth:.05,uread:'auto',pfapm:'line',pfap:.2,pfzoom:110,pfexp:1.4,pfcut:.28,pfspec:1,pfbal:.75,pfband:1.8,pfgrid:72,pfcol:'plate',pfinset:true,d3:false,d3shape:'inflate',d3depth:.25,d3bev:0,d3bevR:'round',d3tap:0,d3faces:'both',d3wall:1,d3mo:'spin',d3spd:.15,d3tilt:12,d3yaw:0,d3roll:0,refine:false,lb:false,lbA:{x:.5,y:.06},lbB:{x:.5,y:.94},lbS:100,lbE:0,d3col:true,d3light:.65,rampC:null,mix:false,mixSet:['circle','square'],mixMap:'auto',mixCol:true,mixCfg:{},pstyle:'bandhani',pal:'leheriya',pbg:'#17631b',pfg:'#ffffff',pac:'#f2ec3c',pic:'#ff8a3d',picons:'current',punit:2,pfill:'outline',picol:'own',picon:.56,pcell:300,psp:.025,psize:.74,players:3,pin:.46,pgap:.1,pchain:true,prose:true,prings:5,pwave:.8};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
@@ -771,13 +828,13 @@ function lbAt(P,x,y,r,cell,o){
 }
 /* Refine: draw the dots on a clear layer, blur it and cut it at half strength, so neighbouring dots melt into one smooth solid */
 const offC=document.createElement('canvas'),offG=offC.getContext('2d');
-function render(g,W,H,T){
-  if(!S.refine){draw(g,W,H,T);return}
+function render(g,W,H,T,clear=false){
+  if(!S.refine){noBg=clear;try{draw(g,W,H,T)}finally{noBg=false}return}
   if(offC.width!==W||offC.height!==H){offC.width=W;offC.height=H}
   noBg=true;try{draw(offG,W,H,T)}finally{noBg=false}
   const cell=morphGeom(W,H).s/(LK()?S.lres:S.d3?R3():S.res);
   document.getElementById('gooB').setAttribute('stdDeviation',f3(Math.max(.8,Math.min(14,cell*.55))));
-  g.fillStyle=col.bg;g.fillRect(0,0,W,H);g.filter='url(#goo)';g.drawImage(offC,0,0);g.filter='none';
+  if(clear)g.clearRect(0,0,W,H);else{g.fillStyle=col.bg;g.fillRect(0,0,W,H)}g.filter='url(#goo)';g.drawImage(offC,0,0);g.filter='none';
 }
 function morphGeom(W,H){const s=Math.min(W,H)*.94;return {s,x0:(W-s)/2,y0:(H-s)/2,cell:s/(LK()?S.lres:S.res)}}
 const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
@@ -845,6 +902,7 @@ function hud(now){
   $('#loopLbl').textContent=loop?'Cached loop':'Manual';
 }
 function pick(){
+  if(typeof tplNames==='function')tplNames();
   if(typeof mixUI==='function'&&S.mix)try{$('#mixNote')&&mixUI()}catch(e){}
   $('#icA').innerHTML=A>=0?svgOf(A):'';$('#nmA').textContent=A>=0?nm(A):'';
   $('#icB').innerHTML=B>=0?svgOf(B):'';$('#nmB').textContent=B>=0?nm(B):'';
@@ -1030,6 +1088,24 @@ const wrap180=v=>{v=((v+180)%360+360)%360-180;return Math.round(v)};
 const endDrag=()=>{if(!dragging)return;dragging=null;stage.classList.remove('drag');S.d3yaw=wrap180(S.d3yaw+dragOff/DEG);dragOff=0;save();syncUI()};
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 $('#bNums').onclick=()=>{S.nums=!S.nums;save();syncUI()};
+/* ---------- templates: the live icon placed into Tatva templates (10 empty state, 07 social, 08 YouTube, 05 email) ---------- */
+let tplNeed=true,tplLast=0;const tmC=document.createElement('canvas'),tmG=tmC.getContext('2d'),TPLS=$$('#tpl canvas.tc');
+function setSrcView(v){S.srcv=v;save();for(const b of $$('[data-src]'))b.setAttribute('aria-pressed',b.dataset.src===v);
+  $('#sheet').hidden=v==='tpl';$('#tpl').hidden=v!=='tpl';$('#bNums').hidden=v==='tpl';$('#bTcol').hidden=v!=='tpl';$('#lyLbl').hidden=v==='tpl';
+  $('#bTcol').textContent=S.tcol?'Use my colours':'Use template colours';tplNeed=true;tplNames()}
+$$('[data-src]').forEach(b=>b.onclick=()=>setSrcView(b.dataset.src));
+$('#bTcol').onclick=()=>{S.tcol=!S.tcol;setSrcView(S.srcv)};
+function tplNames(){const i=B>=0?B:A;if(i<0||!ICONS[i])return;const raw=nm(i),t=raw.replace(/\b\w/g,c=>c.toUpperCase());
+  for(const e of $$('#tpl .tnt'))e.textContent=t;for(const e of $$('#tpl .tnl'))e.textContent=raw;for(const e of $$('#tpl .tnu'))e.textContent=raw.toUpperCase()}
+/* draw the live view once on a clear square, then tint a copy into each template (source-in keeps the dots, swaps their colour) */
+function drawTpl(T){
+  const d=devicePixelRatio||1,sz=Math.round(Math.min(900,Math.max(...TPLS.map(c=>Math.max(c.clientWidth,c.clientHeight)))*d))||300;
+  if(tmC.width!==sz){tmC.width=tmC.height=sz}render(tmG,sz,sz,T,true);
+  for(const c of TPLS){const w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(!w||!h)continue;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    const g=c.getContext('2d'),s=Math.min(w,h);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.drawImage(tmC,(w-s)/2,(h-s)/2,s,s);
+    if(S.tcol){g.globalCompositeOperation='source-in';const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,c.dataset.tint);gr.addColorStop(.55,c.dataset.tint);gr.addColorStop(1,c.dataset.tint2||c.dataset.tint);g.fillStyle=gr;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}}
+}
+new ResizeObserver(()=>{tplNeed=true}).observe($('#tpl'));
 const LOOPI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.5V7A3.5 3.5 0 0 1 6 3.5h6.5M10.5 1.5l2 2-2 2M13.5 8.5V9A3.5 3.5 0 0 1 10 12.5H3.5M5.5 14.5l-2-2 2-2"/></svg>';
 const setLoop=v=>{loop=v;$('#bLoop').innerHTML=LOOPI+(loop?'Looping':'Loop off');$('#bLoop').setAttribute('aria-pressed',loop);if(loop&&phase==='hold')holdUntil=clk+300};
 $('#bLoop').onclick=()=>setLoop(!loop);
@@ -1088,7 +1164,8 @@ function frame(now){
   if(D3()&&!paused){if(S.d3mo!=='still'&&!dragging)spinPh+=dt/1000*2*Math.PI*S.d3spd;dirty=true}
   if(!paused){if(phase==='transit'){if(now-t0>=S.dur*1000)arrive(now);dirty=true}
   else if(loop&&phase==='hold'&&now>=holdUntil)morphTo(pickNext());}
-  if(dirty||rec){render(ctx,cv.width,cv.height,prog(now));overlays();dirty=false}
+  if(dirty||rec){render(ctx,cv.width,cv.height,prog(now));overlays();dirty=false;tplNeed=true}
+  if(tplNeed&&S.srcv==='tpl'&&real-tplLast>45){tplLast=real;tplNeed=false;drawTpl(prog(now))}
   if(real-hudT>90){hudT=real;hud(now);if(rec)$('#bRec').textContent='Stop recording · '+((real-recStart)/1000).toFixed(1)+' s'}
 }
 
@@ -1140,7 +1217,7 @@ function overlays(){
 }
 
 /* ---------- boot ---------- */
-setPause(false);setLoop(loop);syncUI();readCols();
+setPause(false);setLoop(loop);syncUI();readCols();setSrcView(S.srcv==='tpl'?'tpl':'icons');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readCols);
 new MutationObserver(readCols).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
 document.addEventListener('fullscreenchange',()=>{dirty=pdirty=true});

@@ -9,6 +9,7 @@ A dot-matrix icon tool. Pick filled or line icons, or upload your own, and watch
 - 3D view compass on the stage and view presets (front, back, left, right, top, bottom, iso), with X, Y and Z angle controls
 - Pause and play any time (P), light and dark mode, and Copy as SVG or PNG
 - Halftone effects: halftone size, stipple, ordered dither, grain, wave, ripple rings, line screen; colour ramps from the Sarvam palette
+- Templates: switch the source panel to Templates to see the live icon in Tatva templates (dot empty state, social post, YouTube thumbnail, email), tinted to each template or in your own colours
 - Refine smooths the dots into a solid shape; progressive layer blur packs or scatters dots between two points on the stage
 - Upload, drag in or paste images and SVG code
 - Export PNG, SVG or a WebM recording
