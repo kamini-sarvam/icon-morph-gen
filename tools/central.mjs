@@ -41,6 +41,9 @@ const kebab = s => s.replace(/^Icon/, '').replace(/([a-z0-9])([A-Z])/g, '$1-$2')
 const wanted = want === 'all' ? null : new Set(want.split(',').map(s => s.trim().replace(/\s+/g, '-')).filter(Boolean));
 let index = {};
 try { index = JSON.parse(readFileSync(join(dir, 'icons-index.json'), 'utf8')); } catch {}
+// Central's own categories and search words; an icon listed in several categories keeps the first
+const catOf = {}, aliases = index.iconAliases || {};
+for (const [c, v] of Object.entries(index.categories || {})) for (const ic of (v.icons || [])) if (!catOf[ic]) catOf[ic] = c;
 
 const attr = (tag, a) => { const m = tag.match(new RegExp(`\\s${a}="([^"]*)"`)); return m ? m[1] : null; };
 const shapeToPath = tag => {
@@ -74,9 +77,9 @@ for (const comp of names) {
         eo.push(/evenodd/.test(attr(tag, 'fill-rule') || '') ? 1 : 0);
     }
     if (!ds.length) { skipped.push(name); continue; }
-    const info = index[comp] || index[name] || {};
-    const tags = [name.replace(/-/g, ' '), ...(info.tags || info.keywords || [])].join(' ');
-    rows.push(eo.some(Boolean) ? [name, 'central icons', tags, ds, eo] : [name, 'central icons', tags, ds]);
+    const al = aliases[comp], tags = [name.replace(/-/g, ' '), ...(Array.isArray(al) ? al : typeof al === 'string' ? [al] : [])].join(' ').toLowerCase();
+    const cat = catOf[comp] || 'Other';
+    rows.push(eo.some(Boolean) ? [name, cat, tags, ds, eo] : [name, cat, tags, ds]);
 }
 if (wanted) { const miss = [...wanted].filter(w => !found.has(w)); if (miss.length) console.log(`Not found in Central: ${miss.join(', ')}`); }
 writeFileSync(join(root, 'central-icons.json'), JSON.stringify(rows));
