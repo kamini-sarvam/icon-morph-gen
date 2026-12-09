@@ -147,7 +147,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
     </details>
     <label class="rg"><span id="haloLbl">Halo spread</span><output data-o="dspread"></output><input type="range" data-k="dspread" min=".01" max=".25" step=".01"></label>
     <label class="rg" id="coreRow"><span>Core depth</span><output data-o="ddepth"></output><input type="range" data-k="ddepth" min=".02" max=".3" step=".01"></label>
-    <p class="note" id="densNote">Dense core, softer edge, fading halo.</p>
+    <p class="note" id="densNote"></p>
     </div>
     <p class="note" id="densOff" hidden>Linked icons are drawn solid, so the density gradient is off for this style.</p>
   </details>
@@ -487,6 +487,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pad=i=>i<0?'—':String(i+1).padStart(2,'0');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const keepAt=(x,y)=>S.dkeep>=1||((x*0.7548776662+y*0.5698402910)%1+hash(x*31+7,y*17+3)*.35)%1<S.dkeep;
+/* THE RULE: Grid, Dot density and Dot size are the only things that decide where dots sit and how big they are.
+   Gradient, halftone effects, light and image tones only choose colour. Only halo/glow dots outside the shape shrink. */
+const INS=w=>w>=.999,WC=w=>w>=.999?Math.min(1,Math.max(0,w-1)):w,colOnly=(v,w)=>v<0?w*.3:Math.min(1,v);
 const DRK=()=>.5*S.size*(1+.44*S.size*S.size);
 const hash=(a,b)=>{let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
 const f3=v=>+v.toFixed(3);
@@ -629,9 +632,9 @@ function loadLine(){return linePromise||(linePromise=fetch('icons-line.json').th
 const oc=document.createElement('canvas'),ox=oc.getContext('2d',{willReadFrequently:true});
 const SS=4,FIT=.84;
 /* coverage 0..1 per cell; an upload is drawn from its ink canvas (alpha = ink), an icon from its paths */
-function coverOf(i,R,fit=FIT,line=LN()){
+function coverOf(i,R,fit=FIT,line=LN(),shp=false){
   const W=R*SS;oc.width=oc.height=W;ox.clearRect(0,0,W,W);const ic=ICONS[i];
-  if(ic.up){const s2=W*fit;ox.drawImage(ic.ink,(W-s2)/2,(W-s2)/2,s2,s2)}
+  if(ic.up){const s2=W*fit;ox.drawImage(shp&&ic.shape?ic.shape:ic.ink,(W-s2)/2,(W-s2)/2,s2,s2)}
   else{const sc=W/256*fit,off=W*(1-fit)/2;ox.setTransform(sc,0,0,sc,off,off);ox.fillStyle='#000';for(const p of pathsOf(i,line))ox.fill(p);ox.setTransform(1,0,0,1,0,0)}
   const d=ox.getImageData(0,0,W,W).data,c=new Float32Array(R*R),n=SS*SS*255;
   for(let cy=0;cy<R;cy++)for(let cx=0;cx<R;cx++){let a=0;for(let y=0;y<SS;y++){let o=((cy*SS+y)*W+cx*SS)*4+3;for(let x=0;x<SS;x++,o+=4)a+=d[o]}c[cy*R+cx]=a/n}
@@ -662,19 +665,20 @@ function htMod(dn,w,cx,cy,u,v,h){
 }
 /* points as [x,y,weight] triples; weight 0..1 is the local density */
 function sample(i,R,mode='filled'){
-  const dn=S.dens,k=[i,R,mode,dn,S.dspread,S.ddepth,S.dkeep,LN(),ICONS[i].up?S.uread:''].join(':');if(cache.has(k))return cache.get(k);
+  const dn=S.dens,k=['w2',i,R,mode,dn,S.dspread,S.ddepth,S.dkeep,LN(),ICONS[i].up?S.uread:''].join(':');if(cache.has(k))return cache.get(k);
   const out=[];
-  if(ICONS[i].up&&S.uread==='tone'){const c=coverOf(i,R);
-    for(let y=0;y<R;y++)for(let x=0;x<R;x++){if(!keepAt(x,y))continue;let f=c[y*R+x];if(dn==='off'?f<.42:f<.06)continue;if(dn!=='off'){f=htMod(dn,f,x,y,(x+.5)/R,(y+.5)/R,hash(x*7+i,y*13+R));if(f<.008)continue}out.push((x+.5)/R,(y+.5)/R,dn==='off'?1:f)}
+  if(ICONS[i].up&&S.uread==='tone'){const c=coverOf(i,R),sh=ICONS[i].shape?coverOf(i,R,FIT,LN(),true):null;
+    for(let y=0;y<R;y++)for(let x=0;x<R;x++){if(!keepAt(x,y))continue;let f=c[y*R+x];if(sh?sh[y*R+x]<.42:(dn==='off'?f<.42:f<.06))continue;if(dn!=='off')f=colOnly(htMod(dn,f,x,y,(x+.5)/R,(y+.5)/R,hash(x*7+i,y*13+R)),f);out.push((x+.5)/R,(y+.5)/R,dn==='off'?1:1+f)}
     const t=new Float32Array(out);cache.set(k,t);return t}
   if(dn==='off'){const m=maskOf(i,R),at=(x,y)=>x>=0&&y>=0&&x<R&&y<R&&m[y*R+x];
     for(let y=0;y<R;y++)for(let x=0;x<R;x++){if(!m[y*R+x]||!keepAt(x,y))continue;
       if(mode==='outline'&&at(x-1,y)&&at(x+1,y)&&at(x,y-1)&&at(x,y+1))continue;out.push((x+.5)/R,(y+.5)/R,1)}}
   else{const m=maskOf(i,R,.66),din=distTo(m,R,1),dout=distTo(m,R,0),sp=Math.max(.6,S.dspread*R),dp=Math.max(.6,S.ddepth*R);
     for(let y=0;y<R;y++)for(let x=0;x<R;x++){if(!keepAt(x,y))continue;const c=y*R+x;let f;
-      if(m[c]){const t=Math.min(1,(din[c]-.5)/dp);f=.62+.38*t*t*(3-2*t)}else f=.46*Math.exp(-Math.pow((dout[c]-.5)/sp,1.5));
-      if(f<.006)continue;
-      f=htMod(dn,f,x,y,(x+.5)/R,(y+.5)/R,hash(x*7+i,y*13+R));if(f<.006)continue;
+      const hv=hash(x*7+i,y*13+R);
+      if(m[c]){const t=Math.min(1,(din[c]-.5)/dp);f=.62+.38*t*t*(3-2*t);out.push((x+.5)/R,(y+.5)/R,1+colOnly(htMod(dn,f,x,y,(x+.5)/R,(y+.5)/R,hv),f));continue}
+      f=.46*Math.exp(-Math.pow((dout[c]-.5)/sp,1.5));if(f<.006)continue;
+      f=htMod(dn,f,x,y,(x+.5)/R,(y+.5)/R,hv);if(f<.006)continue;
       out.push((x+.5)/R,(y+.5)/R,f)}}
   const f=new Float32Array(out);if(cache.size>400)cache.clear();cache.set(k,f);return f;
 }
@@ -707,8 +711,8 @@ function levels(kind){
    Extruded: front and back faces plus side walls along the outline. */
 function srcRGB(i){const ic=ICONS[i];return ic.srcData||(ic.srcData=ic.src.getContext('2d').getImageData(0,0,256,256).data)}
 function sample3D(i,R0){
-  const R=Math.min(R0,160),ic=ICONS[i],tone=ic.up&&S.uread==='tone',dn=S.dens,key=['V',i,R,S.dkeep,!!S.refine,LN(),dn,S.dspread,S.d3shape,S.d3depth,S.d3bev,S.d3bevR,S.d3tap,S.d3faces,S.d3wall,S.d3col,FILL3()>=.99,ic.up?S.uread:''].join(':');if(cache.has(key))return cache.get(key);
-  const fit=dn!=='off'?.74:FIT,cov=coverOf(i,R,fit),m=new Uint8Array(R*R);for(let k=0;k<m.length;k++)m[k]=cov[k]>=(tone?.06:.42)?1:0;
+  const R=Math.min(R0,160),ic=ICONS[i],tone=ic.up&&S.uread==='tone',dn=S.dens,key=['V2',i,R,S.dkeep,!!S.refine,LN(),dn,S.dspread,S.d3shape,S.d3depth,S.d3bev,S.d3bevR,S.d3tap,S.d3faces,S.d3wall,S.d3col,FILL3()>=.99,ic.up?S.uread:''].join(':');if(cache.has(key))return cache.get(key);
+  const fit=dn!=='off'?.74:FIT,cov=coverOf(i,R,fit),shp=tone&&ic.shape?coverOf(i,R,fit,LN(),true):null,m=new Uint8Array(R*R);for(let k=0;k<m.length;k++)m[k]=shp?(shp[k]>=.42?1:0):cov[k]>=(tone?.06:.42)?1:0;
   const din=distTo(m,R,1);let dmax=1;for(let k=0;k<din.length;k++)if(m[k]&&din[k]>dmax)dmax=din[k];
   // solid = every column (x,y) inside the icon filled from -H to +H; H from distance to the outline
   const Dc=S.d3depth*R,ext=S.d3shape==='extrude',H=new Float32Array(R*R).fill(-1);
@@ -726,12 +730,13 @@ function sample3D(i,R0){
   // keep only surface voxels: top and bottom of each column, and side cells that stick out past a neighbour
   for(let cy=0;cy<R;cy++)for(let cx=0;cx<R;cx++){const k=cy*R+cx;if(!m[k])continue;
     const h=Hc[k],mn=Math.min(hc(cx-1,cy),hc(cx+1,cy),hc(cx,cy-1),hc(cx,cy+1)),gx=(hs(cx+1,cy)-hs(cx-1,cy))/2,gy=(hs(cx,cy+1)-hs(cx,cy-1))/2;
-    const x=(cx+.5)/R,y=(cy+.5)/R,c=colAt(x,y),w=tone?Math.min(1,cov[k]):1;
+    const x=(cx+.5)/R,y=(cy+.5)/R,c=colAt(x,y),w=1+(tone?Math.min(1,cov[k]):1);
     for(let z=-h;z<=h;z++){const az=Math.abs(z);if(az!==h&&az<=mn)continue;if(!keepAt(cx*3+z+97,cy*5-z*2+41))continue;const sg=z>0?1:z<0?-1:0,top=az===h&&h>0;
       if(top&&(S.d3faces==='sides'||(S.d3faces==='front'&&z<0)))continue;
       if(!top&&ws>1&&((z+h)%ws))continue;
       const zn=Dc>0?Math.max(-1,Math.min(1,z/(Dc/2))):0,ts=1-S.d3tap*(1-zn)/2;
-      const zz=top?sg*Math.max(H[k],h-.5):z;add(.5+(x-.5)*ts,.5+(y-.5)*ts,w,zz/R,c,-gx*(top?1:3),-gy*(top?1:3),top?sg:sg*.25)}}
+      const zz=top?sg*Math.max(H[k],h-.5):z,wall=!top&&mn<0;/* only the true outer wall faces sideways; fill-in between surface steps shades like the surface */
+      add(.5+(x-.5)*ts,.5+(y-.5)*ts,w,zz/R,c,-gx*(wall?3:1),-gy*(wall?3:1),wall?sg*.25:(sg||1))}}
   // halo in 3D: a glow that hovers off the surface along its normals
   const surf=P.length/3;
   if(dn!=='off'&&S.dspread>.005&&FILL3()<.99)for(let q=0;q<surf;q++){if(hash(q,71)>.55)continue;const t=Math.pow(hash(q,113),1.6),d=t*S.dspread*1.6,nx=N[3*q],ny=N[3*q+1],nz=N[3*q+2];
@@ -817,17 +822,17 @@ const hexOf=c=>'#'+(c&0xffffff).toString(16).padStart(6,'0');
 const lightV=()=>{const a=S.lAz*DEG,e=S.lEl*DEG;return [Math.sin(a)*Math.cos(e),-Math.cos(a)*Math.cos(e),Math.sin(e)]};
 function cloud3(W,H,T){
   const {s,x0,y0,cell}=morphGeom(W,H),R=R3(),F=FILL3(),Ls=fillLv(levels('morph'),F),v=view3(),o=[0,0,1,0,-1,0,0,1],q=[0,0,0,1],off=S.dens==='off',amb=1-S.d3light,[LX,LY,LZ]=lightV(),darkG=lum(col.bg)<.45;
-  const NR=[0,0,0],PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n),PK=new Float32Array(n),LV2=new Uint8Array(n),LC=new Uint8Array(n),SZ=new Float32Array(n),CC=new Int32Array(n),VV=new Uint8Array(n),WL=new Float32Array(n),AL=new Float32Array(n),vis=new Uint8Array(n);let zmin=1e9,zmax=-1e9,cntV=0;
+  const NR=[0,0,0],PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n),PK=new Float32Array(n),LV2=new Uint8Array(n),LC=new Uint8Array(n),IN=new Uint8Array(n),SZ=new Float32Array(n),CC=new Int32Array(n),VV=new Uint8Array(n),WL=new Float32Array(n),AL=new Float32Array(n),vis=new Uint8Array(n);let zmin=1e9,zmax=-1e9,cntV=0;
   for(let i=0;i<n;i++){pos(i,T,o);
     rot3(o[5],o[6],o[7],v,NR);const x1=NR[0],y1=NR[1],z2=NR[2];
     if(z2<-.18&&phase!=='transit')continue;
-    const lam=Math.max(0,x1*LX+y1*LY+z2*LZ),sh=amb+(1-amb)*lam,hv=hash(i*3+1,Math.floor(o[3]*R)+999),tone=o[2]*(.1+.9*(darkG?sh:1-sh));
-    let w=off?1:tone;if(!off){w=htMod(S.dens,w,Math.floor(o[0]*R),Math.floor(o[1]*R),o[0],o[1],hv);if(w<0)continue}
-    proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.02,off&&F>0?sh:w));LC[i]=off?LV2[i]:lev(tone);{const f=Ls.sz[LV2[i]],mn=Math.pow(S.size,3);SZ[i]=o[2]>=.99?mn+(1-mn)*f:f}CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=(off?.35+.65*sh:1)*(1-F)+F;vis[i]=1;cntV++;
+    const lam=Math.max(0,x1*LX+y1*LY+z2*LZ),sh=amb+(1-amb)*lam,hv=hash(i*3+1,Math.floor(o[3]*R)+999),ins=INS(o[2]),tone=WC(o[2])*(.1+.9*(darkG?sh:1-sh));
+    let w=off?1:tone;if(!off){const hw=htMod(S.dens,w,Math.floor(o[0]*R),Math.floor(o[1]*R),o[0],o[1],hv);if(ins)w=colOnly(hw,w);else{w=hw;if(w<0)continue}}
+    proj(o[0],o[1],o[3],v,q);PX[i]=x0+q[0]*s;PY[i]=y0+q[1]*s;PZ[i]=q[2];PK[i]=q[3];LV2[i]=lev(Math.max(.02,off&&F>0?sh:w));LC[i]=off?LV2[i]:lev(ins?w:tone);SZ[i]=ins?1:Ls.sz[LV2[i]];IN[i]=ins?1:0;CC[i]=o[4];VV[i]=hv*255|0;WL[i]=off?(.35+.65*sh):w;AL[i]=ins?1:(off?.35+.65*sh:1)*(1-F)+F;vis[i]=1;cntV++;
     if(q[2]<zmin)zmin=q[2];if(q[2]>zmax)zmax=q[2]}
   const NB=128,cnt=new Int32Array(NB+1),zr=Math.max(1e-6,zmax-zmin),bk=new Int32Array(n);for(let i=0;i<n;i++)if(vis[i]){bk[i]=Math.min(NB-1,((PZ[i]-zmin)/zr*NB)|0);cnt[bk[i]+1]++}
   for(let b=0;b<NB;b++)cnt[b+1]+=cnt[b];const ord=new Int32Array(cntV);for(let i=0;i<n;i++)if(vis[i])ord[cnt[bk[i]]++]=i;
-  return {PX,PY,PZ,PK,LV2,LC,CC,VV,WL,AL,ord,zmin,zr,L:Ls,F,r:(s/R)*DRK()*(1+.25*F),SZ,cell};
+  return {PX,PY,PZ,PK,LV2,LC,IN,CC,VV,WL,AL,ord,zmin,zr,L:Ls,F,r:(s/R)*DRK()*(1+.25*F),SZ,cell};
 }
 const qCol={};
 function draw3D(g,W,H,T){
@@ -836,7 +841,7 @@ function draw3D(g,W,H,T){
   const cuts=V?qcuts(MX,V,NO):null,P=lbPrep(W,H),lo=[0,0,1],c3=morphGeom(W,H).s/R3();
   for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LC[i],si=V?bandC(cuts,V[j]):0;let rr=c.r*c.SZ[i]*c.PK[i],X=c.PX[i],Y=c.PY[i];
     if(P){lbAt(P,X,Y,rr,c3*c.PK[i],lo);X=lo[0];Y=lo[1];rr*=lo[2]}if(rr>.02&&rr<.55)rr=.55;
-    {const so=Math.max(c.F,Math.pow(S.size,4));g.globalAlpha=(c.AL[i]*(1-so)+so)*((.62+.38*dn)*(1-so)+so)}
+    g.globalAlpha=c.IN[i]?1:c.AL[i]*((.62+.38*dn)*(1-c.F)+c.F);
     if(img&&c.CC[i]>=0){// image colours: draw the dot shape directly (a sprite per colour would be thousands of sprites)
       const vs=vsS[si],unit=unitS[si],vv=vs[vs.length>1?c.VV[i]%vs.length:0],q=c.CC[i]&0xf0f0f0;g.fillStyle=qCol[q]||(qCol[q]=hexOf(q|0x080808));
       g.setTransform(rr*vv.sc,0,0,rr*vv.sc,X,Y);if(vv.rot)g.rotate(vv.rot);if(bgS[si]){const f=g.fillStyle;g.fillStyle=bgOf(SL[si].nm);g.fill(bgS[si]);g.fillStyle=f}g.fill(unit,'evenodd');g.setTransform(1,0,0,1,0,0)}
@@ -846,7 +851,7 @@ function draw3D(g,W,H,T){
 function svg3D(W,T){
   const c=cloud3(W,W,T),out=[],MX=mixPrep(),img=S.d3col&&!MX.colOn,NO=c.ord.length,V=new Float32Array(NO);
   for(let j=0;j<NO;j++){const i=c.ord[j];V[j]=mixV(MX,c.VV[i]/255,c.WL[i],c.CC[i],(c.PZ[i]-c.zmin)/c.zr)}const cuts=qcuts(MX,V,NO),P=lbPrep(W,W),lo=[0,0,1],c3=morphGeom(W,W).s/R3();
-  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LC[i],si=MX.n>1?bandC(cuts,V[j]):0,rw=MX.rows[si];let rr=c.r*c.SZ[i]*c.PK[i],X=c.PX[i],Y=c.PY[i];if(P){lbAt(P,X,Y,rr,c3*c.PK[i],lo);X=lo[0];Y=lo[1];rr*=lo[2]}if(rr<.05)continue;const st=DOTS[rw.nm]||DOTS.circle,op=f3((so=>(c.AL[i]*(1-so)+so)*((.62+.38*dn)*(1-so)+so))(Math.max(c.F,Math.pow(S.size,4)))),fc=img&&c.CC[i]>=0?hexOf(c.CC[i]):MX.colOn?rw.c:c.L.cols[l];
+  for(let j=0;j<NO;j++){const i=c.ord[j],dn=(c.PZ[i]-c.zmin)/c.zr,l=c.LC[i],si=MX.n>1?bandC(cuts,V[j]):0,rw=MX.rows[si];let rr=c.r*c.SZ[i]*c.PK[i],X=c.PX[i],Y=c.PY[i];if(P){lbAt(P,X,Y,rr,c3*c.PK[i],lo);X=lo[0];Y=lo[1];rr*=lo[2]}if(rr<.05)continue;const st=DOTS[rw.nm]||DOTS.circle,op=c.IN[i]?1:f3(c.AL[i]*((.62+.38*dn)*(1-c.F)+c.F)),fc=img&&c.CC[i]>=0?hexOf(c.CC[i]):MX.colOn?rw.c:c.L.cols[l];
     out.push(`<g transform="translate(${f3(X)} ${f3(Y)})" fill-opacity="${op}">${st.bg?`<path d="${st.bg(rr)}" fill="${bgOf(rw.nm)}"/>`:''}<path d="${st.d(rr)}" fill-rule="evenodd" fill="${fc}"/></g>`)}
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}"><rect width="${W}" height="${W}" fill="${col.bg}"/>${out.join('')}</svg>`;
 }
@@ -904,25 +909,26 @@ function draw(g,W,H,T){
   if(LK())return drawLinked(g,W,H,T);
   if(S.d3)return draw3D(g,W,H,T);
   bgFill(g,W,H);
-  const {s,x0,y0,cell}=morphGeom(W,H),R=S.res,L=levels('morph'),MX=mixPrep(),shs=MX.rows.slice(0,MX.n).map(r=>L.cols.map((c,l)=>sheet(r.nm,MX.colOn?r.c:c,cell*DRK()*L.sz[l],0))),o=[0,0,1,0,-1];
-  const XS=new Float32Array(n),YS=new Float32Array(n),LL=new Uint8Array(n),HV=new Float32Array(n),V=MX.n>1?new Float32Array(n):null;
+  const {s,x0,y0,cell}=morphGeom(W,H),R=S.res,L=levels('morph'),MX=mixPrep(),shs=MX.rows.slice(0,MX.n).map(r=>L.cols.map((c,l)=>sheet(r.nm,MX.colOn?r.c:c,cell*DRK()*L.sz[l],0))),shF=MX.rows.slice(0,MX.n).map(r=>L.cols.map(c=>sheet(r.nm,MX.colOn?r.c:c,cell*DRK(),0))),o=[0,0,1,0,-1];
+  const XS=new Float32Array(n),YS=new Float32Array(n),LL=new Uint8Array(n),FL=new Uint8Array(n),HV=new Float32Array(n),V=MX.n>1?new Float32Array(n):null;
   for(let i=0;i<n;i++){pos(i,T,o);const cx=Math.floor(o[0]*R),cy=Math.floor(o[1]*R);let x=o[0],y=o[1];
-    if(S.snap){x=(cx+.5)/R;y=(cy+.5)/R}XS[i]=x0+x*s;YS[i]=y0+y*s;LL[i]=lev(o[2]);HV[i]=hash(cx,cy);if(V)V[i]=mixV(MX,hash(cx*7+3,cy*13+17),o[2],o[4],o[2])}
+    if(S.snap){x=(cx+.5)/R;y=(cy+.5)/R}XS[i]=x0+x*s;YS[i]=y0+y*s;LL[i]=lev(WC(o[2]));FL[i]=INS(o[2]);HV[i]=hash(cx,cy);if(V)V[i]=mixV(MX,hash(cx*7+3,cy*13+17),WC(o[2]),o[4],WC(o[2]))}
   const cuts=V?qcuts(MX,V,n):null,P=lbPrep(W,H),lo=[0,0,1];
-  for(let i=0;i<n;i++){const sh=shs[V?bandC(cuts,V[i]):0][LL[i]];
-    if(P){lbAt(P,XS[i],YS[i],cell*DRK()*L.sz[LL[i]],cell,lo);stamp(g,sh,vpick(sh.n,HV[i]),lo[0],lo[1],cell,lo[2])}
+  for(let i=0;i<n;i++){const sh=(FL[i]?shF:shs)[V?bandC(cuts,V[i]):0][LL[i]];
+    if(P){lbAt(P,XS[i],YS[i],cell*DRK()*(FL[i]?1:L.sz[LL[i]]),cell,lo);stamp(g,sh,vpick(sh.n,HV[i]),lo[0],lo[1],cell,lo[2])}
     else stamp(g,sh,vpick(sh.n,HV[i]),XS[i],YS[i],cell)}
 }
 function morphItems(W,H,T){
   const {s,x0,y0,cell}=morphGeom(W,H),R=S.res,o=[0,0,1,0,-1],items=[],L=levels('morph'),MX=mixPrep(),SL=MX.rows.slice(0,MX.n),nv=SL.map(r=>variants(r.nm).length);
   const V=new Float32Array(n),tmp=[];
   for(let i=0;i<n;i++){pos(i,T,o);const cx=Math.floor(o[0]*R),cy=Math.floor(o[1]*R);let x=o[0],y=o[1];if(S.snap){x=(cx+.5)/R;y=(cy+.5)/R}
-    V[i]=mixV(MX,hash(cx*7+3,cy*13+17),o[2],o[4],o[2]);tmp.push([x0+x*s,y0+y*s,lev(o[2]),hash(cx,cy)])}
+    V[i]=mixV(MX,hash(cx*7+3,cy*13+17),WC(o[2]),o[4],WC(o[2]));tmp.push([x0+x*s,y0+y*s,lev(WC(o[2])),hash(cx,cy),INS(o[2])])}
   const cuts=qcuts(MX,V,n),P=lbPrep(W,H),lo=[0,0,1];
-  for(let i=0;i<n;i++){const si=MX.n>1?bandC(cuts,V[i]):0,t=tmp[i];if(L.sz[t[2]]<=.001)continue;
-    if(P){lbAt(P,t[0],t[1],cell*DRK()*L.sz[t[2]],cell,lo);items.push([lo[0],lo[1],si*LV+t[2],vpick(nv[si],t[3]),lo[2]])}
-    else items.push([t[0],t[1],si*LV+t[2],vpick(nv[si],t[3])])}
-  return {items,r:cell*DRK(),sp:cell,kinds:SL.flatMap(r=>L.cols.map((c,l)=>({color:MX.colOn?r.c:c,base:0,s:L.sz[l],st:r.nm})))};
+  for(let i=0;i<n;i++){const si=MX.n>1?bandC(cuts,V[i]):0,t=tmp[i],z=t[4]?1:L.sz[t[2]],kd=(t[4]?SL.length+si:si)*LV+t[2];if(z<=.001)continue;
+    if(P){lbAt(P,t[0],t[1],cell*DRK()*z,cell,lo);items.push([lo[0],lo[1],kd,vpick(nv[si],t[3]),lo[2]])}
+    else items.push([t[0],t[1],kd,vpick(nv[si],t[3])])}
+  const kf=full=>SL.flatMap(r=>L.cols.map((c,l)=>({color:MX.colOn?r.c:c,base:0,s:full?1:L.sz[l],st:r.nm})));
+  return {items,r:cell*DRK(),sp:cell,kinds:[...kf(false),...kf(true)]};
 }
 
 const patIconNow=()=>B>=0?B:A;
@@ -974,10 +980,12 @@ function inkOf(src){
   for(let k=0;k<d.length;k+=4){const a=d[k+3]/255,l=(.299*d[k]+.587*d[k+1]+.114*d[k+2])/255;
     q[k+3]=255*(mode==='alpha'?a:mode==='dark'?a*(1-l):a*l)}
   c.getContext('2d').putImageData(o,0,0);
+  /* in Tones mode the image's outline comes from its transparency (when it has one); tones only colour the dots */
+  let shape=null;if(u==='tone'&&hasA){shape=document.createElement('canvas');shape.width=shape.height=256;const so=shape.getContext('2d').createImageData(256,256);for(let k=0;k<d.length;k+=4)so.data[k+3]=d[k+3];shape.getContext('2d').putImageData(so,0,0)}
   const t=document.createElement('canvas');t.width=t.height=128;t.getContext('2d').drawImage(c,10,10,108,108);
-  return {ink:c,thumb:t.toDataURL()};
+  return {ink:c,shape,thumb:t.toDataURL()};
 }
-function addUpload(name,src){const {ink,thumb}=inkOf(src);ICONS.push({name,cat:'uploads',tags:'upload uploaded',ds:[],dsL:[],up:true,src,ink,thumb});}
+function addUpload(name,src){const {ink,shape,thumb}=inkOf(src);ICONS.push({name,cat:'uploads',tags:'upload uploaded',ds:[],dsL:[],up:true,src,ink,shape,thumb});}
 function persistUploads(){
   const ups=ICONS.filter(c=>c.up&&!c.gone).map(c=>({name:c.name,data:c.src.toDataURL('image/png'),hasA:!!c.src.hasA}));
   try{localStorage.setItem(UPK,JSON.stringify(ups))}catch(e){toast('Too many uploads to keep in this browser. They still work until you reload.')}
@@ -1009,7 +1017,7 @@ async function addFiles(files){
   persistUploads();S.set='uploads';S.q='';save();buildSets();syncUI();filterPool();newLayout();morphTo(first);
   toast(`Added ${ok} upload${ok>1?'s':''}${ok<list.length?`; ${list.length-ok} couldn't be read`:''}.`);
 }
-function restyleUploads(){for(const c of ICONS)if(c.up){const r=inkOf(c.src);c.ink=r.ink;c.thumb=r.thumb}cache.clear();renderGrid();pick();if(phase!=='idle')morphTo(B>=0?B:A);pdirty=true}
+function restyleUploads(){for(const c of ICONS)if(c.up){const r=inkOf(c.src);c.ink=r.ink;c.shape=r.shape;c.thumb=r.thumb}cache.clear();renderGrid();pick();if(phase!=='idle')morphTo(B>=0?B:A);pdirty=true}
 async function restoreUploads(){let ups=[];try{ups=JSON.parse(localStorage.getItem(UPK)||'[]')}catch(e){}
   for(const u of ups){try{if(!/^data:image\/png;base64,/.test(u.data))continue;const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u.data}),c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,0,0,256,256);if(typeof u.hasA==='boolean')c.hasA=u.hasA;addUpload(String(u.name||'upload').slice(0,60),c)}catch(e){}}
   $('#bClr').hidden=!ICONS.some(c=>c.up);}
@@ -1141,7 +1149,7 @@ function syncUI(){
   $('#styleNote').textContent=mixOn?`Mixing ${styles().map(k=>DOTS[k].label.toLowerCase()).join(', ')}. Click a style to add or remove it. Linked can't be mixed.`:'Circle, Square and Bandhani use filled icons. Linked uses line icons.';
   $('#linkRow').hidden=!LK();$('#densBox').hidden=LK();$('#densOff').hidden=!LK();$('#resRow').hidden=LK();
   $('#customCols').hidden=S.mode!=='custom';$('#d3Body').hidden=!S.d3;$('#extBox').hidden=S.d3shape!=='extrude';
-  const d3n=S.d3&&!LK();$('#coreRow').hidden=d3n;$('#haloLbl').textContent=d3n?'Glow spread':'Halo spread';$('#densNote').textContent=d3n?'In 3D the halftone follows the light on the surface, and the halo becomes a glow that hovers off it.':'Dense core, softer edge, fading halo.';
+  const d3n=S.d3&&!LK();$('#coreRow').hidden=d3n;$('#haloLbl').textContent=d3n?'Glow spread':'Halo spread';$('#densNote').textContent=d3n?'Gradient and light only change colour. Dot size and spacing come from Grid, Dot density and Dot size. The glow outside the shape fades out.':'Gradient only changes colour inside the shape. Dot size and spacing come from Grid, Dot density and Dot size. The halo outside fades out.';
   if($('#rampBar'))rampUI();
   $('#b3d').setAttribute('aria-pressed',!!S.d3);$('#b3d').textContent='3D: '+(S.d3?'on':'off');stage.classList.toggle('d3',!!S.d3);
   grid.classList.toggle('nums',S.nums);$('#bNums').textContent=S.nums?'Hide numbers':'Show numbers';
