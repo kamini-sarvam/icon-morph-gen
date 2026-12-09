@@ -670,7 +670,7 @@ const cache=new Map();
 
 /* ---------- icons ---------- */
 const svgOf=i=>ICONS[i].up?`<span class="upi" style="--m:url(${ICONS[i].thumb})" aria-hidden="true"></span>`:`<svg viewBox="0 0 256 256" aria-hidden="true">${(LN()&&ICONS[i].dsL?ICONS[i].dsL:ICONS[i].ds).map(d=>`<path d="${esc(d)}"/>`).join('')}</svg>`;
-const pathsOf=(i,line)=>line?(ICONS[i].pL||(ICONS[i].pL=(ICONS[i].dsL||[]).map(d=>new Path2D(d)))):(ICONS[i].p||(ICONS[i].p=ICONS[i].ds.map(d=>new Path2D(d))));
+const pathsOf=(i,line)=>line&&ICONS[i].dsL?(ICONS[i].pL||(ICONS[i].pL=(ICONS[i].dsL||[]).map(d=>new Path2D(d)))):(ICONS[i].p||(ICONS[i].p=ICONS[i].ds.map(d=>new Path2D(d))));
 let linePromise=null;
 function loadLine(){return linePromise||(linePromise=fetch('icons-line.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(rows=>{rows.forEach((ds,i)=>{if(ICONS[i])ICONS[i].dsL=ds})}).catch(e=>{linePromise=null;toast('The line icons did not load. Pick Linked again to retry.')}))}
 const oc=document.createElement('canvas'),ox=oc.getContext('2d',{willReadFrequently:true});
@@ -1562,7 +1562,9 @@ new MutationObserver(readCols).observe(document.documentElement,{attributes:true
 document.addEventListener('fullscreenchange',()=>{dirty=pdirty=true});
 fetch('icons.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(rows=>{
   ICONS=rows.map(([name,cat,tags,ds])=>({name,cat,tags,ds}));
-  return restoreUploads().then(()=>{buildSets();return LN()?loadLine():null}).then(()=>{syncUI();filterPool();newLayout();setLoop(true);
+  /* Central Icons you downloaded with tools/central.mjs (kept on your computer, not on the public site) */
+  return fetch('central-icons.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(cr=>{if(Array.isArray(cr))for(const [name,cat,tags,ds] of cr)if(Array.isArray(ds)&&ds.length)ICONS.push({name,cat:cat||'central icons',tags:tags||name,ds})})
+  .then(()=>restoreUploads()).then(()=>{buildSets();return LN()?loadLine():null}).then(()=>{syncUI();filterPool();newLayout();setLoop(true);
   morphTo(layout[Math.random()*layout.length|0]);
   requestAnimationFrame(frame)});
 }).catch(e=>{grid.innerHTML='<p class="empty">The icon library did not load. Reload the page to try again.</p>';$('#st').textContent='Icons unavailable'});

@@ -1,0 +1,7 @@
+# private: your Central Icons licence key
+.env
+# downloaded Central Icons (licensed, so kept off the public site)
+central-icons.json
+tools/node_modules/
+tools/package-lock.json
+node_modules/
