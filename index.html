@@ -1203,7 +1203,7 @@ const TPL_DEF={
   em:{n:'05',name:'Email',sub:'Launch note',f:{wm:'sarvam',title:'Meet {icon}.',body:'A new way to build with Sarvam, made in India for 22 Indian languages. Same open weights, ready in the platform today.',b1:'Read the release notes',b2:'Open the platform',foot:"You're getting this because you have a Sarvam account."},
     k:{bg:'#fbfaf6',ink:'#1c1c1c',muted:'#55554f',btn:'#b1401d',btnink:'#ffffff',hero:'#efece4',dot:'#b1401d',dot2:'#e8896a'}}};
 const KL={lbg:'Light background',link:'Light text',ldot:'Light dots',lacc:'Light button',dbg:'Dark background',dink:'Dark text',ddot:'Dark dots',dacc:'Dark button',bg:'Background',ink:'Text',accent:'Accent text',dot:'Dots',dot2:'Dot highlight',muted:'Body text',btn:'Button',btnink:'Button text',hero:'Image panel'};
-const TORD=['es','so','yt','em'];
+const TORD=['es','so','yt'];
 if(!S.tplc||typeof S.tplc!=='object')S.tplc={};
 const tcfg=id=>{const d=TPL_DEF[id],o=S.tplc[id]||{};return {f:{...d.f,...(o.f||{})},k:{...d.k,...(o.k||{})},hide:{...(o.hide||{})},sc:{art:1,hl:1,...(o.sc||{})},pos:{x:0,y:0,...(o.pos||{})}}};
 const TEL={es:['hdr','art','title','body','b1','b2'],so:['label','tag','art','title','accent','wm'],yt:['label','ep','art','title','accent','wm','dur'],em:['wm','title','body','b1','b2','art','foot']};
