@@ -165,12 +165,6 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
   </details>
   <details class="grp"><summary class="cap">3D</summary>
     <label class="chk"><input type="checkbox" data-k="d3"> Turn the icon 3D <kbd>3</kbd></label>
-    <label class="chk"><input type="checkbox" data-k="ptc"> Particles: lit stipple with a spray</label>
-    <div id="ptcBox">
-      <label class="rg"><span>Scatter</span><output data-o="pscat"></output><input type="range" data-k="pscat" min="0" max="1" step=".05"></label>
-      <label class="rg"><span>Grain</span><output data-o="pgrain"></output><input type="range" data-k="pgrain" min="0" max="1" step=".05"></label>
-      <p class="note">Light decides how many particles sit on each part of the 3D icon: lit sides pack almost solid, shadows empty out into the background. Where bright meets dark, particles spray off and thin out. Aim the light under Light below.</p>
-    </div>
     <div id="d3Body">
       <div class="sel"><span>Shape</span><select data-k="d3shape"><option value="inflate">Inflated</option><option value="extrude">Extruded slab</option></select></div>
       <label class="rg"><span>Depth</span><output data-o="d3depth"></output><input type="range" data-k="d3depth" min=".05" max="1" step=".01"></label>
@@ -318,7 +312,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
 .pick small{display:block;color:var(--mute);text-align:center;font-size:13px;margin-top:4px}
 </style>
 <section class="morph">
-  <div class="row cap"><span class="tabs"><span id="viewLbl" style="align-self:center">Icon</span><button id="b3d" class="cap" aria-pressed="false">3D: off</button><button id="bPtc" class="cap" aria-pressed="false">Particles: off</button></span><span id="loopLbl">Cached loop</span></div>
+  <div class="row cap"><span class="tabs"><span id="viewLbl" style="align-self:center">Icon</span><button id="b3d" class="cap" aria-pressed="false">3D: off</button></span><span id="loopLbl">Cached loop</span></div>
   <div class="row cap"><span id="ab">A / —</span><span id="cyc">Cycle 0</span></div>
   <div class="meter"><i id="bar"></i></div>
   <div class="row cap"><span id="st">Loading</span><span id="pct">0%</span></div>
@@ -524,7 +518,7 @@ body.central [data-dot=linked],body.central #lnSeg{display:none!important}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const LS='iconmorph.v3';
 const DEF={set:'all',q:'',hold:1.2,dur:1.6,stag:.35,disp:.25,res:120,dkeep:1,lAz:315,lEl:45,dot:'circle',size:.8,path:'scan',snap:true,next:'random',n:5,mode:'paper',nums:false,ln:false,srcv:'icons',tcol:true,pat:false,lres:7,neck:.3,ibg:'#f2f2f2',ifg:'#2d2d2d',
-  dens:'size',dramp:'auto',cflow:'light',hband:1,hspd:.35,hlit:.1,hdrift:.6,hpulse:.3,anim:'morph',hsrc:'light',hliq:.6,ptc:false,pscat:.6,pgrain:.6,dspread:.05,ddepth:.05,uread:'auto',pfapm:'line',pfap:.2,pfzoom:110,pfexp:1.4,pfcut:.28,pfspec:1,pfbal:.75,pfband:1.8,pfgrid:72,pfcol:'plate',pfinset:true,d3:false,d3shape:'inflate',d3depth:.25,d3bev:0,d3bevR:'round',d3tap:0,d3faces:'both',d3wall:1,d3mo:'spin',d3spd:.15,d3tilt:12,d3yaw:0,d3roll:0,refine:false,lb:false,lbA:{x:.5,y:.06},lbB:{x:.5,y:.94},lbS:100,lbE:0,d3col:true,d3light:.65,rampC:null,mix:false,mixSet:['circle','square'],mixMap:'auto',mixCol:true,mixCfg:{},pstyle:'bandhani',pal:'leheriya',pbg:'#17631b',pfg:'#ffffff',pac:'#f2ec3c',pic:'#ff8a3d',picons:'current',punit:2,pfill:'outline',picol:'own',picon:.56,pcell:300,psp:.025,psize:.74,players:3,pin:.46,pgap:.1,pchain:true,prose:true,prings:5,pwave:.8};
+  dens:'size',dramp:'auto',cflow:'light',hband:1,hspd:.35,hlit:.1,hdrift:.6,hpulse:.3,anim:'morph',hsrc:'light',hliq:.6,dspread:.05,ddepth:.05,uread:'auto',pfapm:'line',pfap:.2,pfzoom:110,pfexp:1.4,pfcut:.28,pfspec:1,pfbal:.75,pfband:1.8,pfgrid:72,pfcol:'plate',pfinset:true,d3:false,d3shape:'inflate',d3depth:.25,d3bev:0,d3bevR:'round',d3tap:0,d3faces:'both',d3wall:1,d3mo:'spin',d3spd:.15,d3tilt:12,d3yaw:0,d3roll:0,refine:false,lb:false,lbA:{x:.5,y:.06},lbB:{x:.5,y:.94},lbS:100,lbE:0,d3col:true,d3light:.65,rampC:null,mix:false,mixSet:['circle','square'],mixMap:'auto',mixCol:true,mixCfg:{},pstyle:'bandhani',pal:'leheriya',pbg:'#17631b',pfg:'#ffffff',pac:'#f2ec3c',pic:'#ff8a3d',picons:'current',punit:2,pfill:'outline',picol:'own',picon:.56,pcell:300,psp:.025,psize:.74,players:3,pin:.46,pgap:.1,pchain:true,prose:true,prings:5,pwave:.8};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 S.pat=false;if(S.dramp==='palette')S.dramp='auto';
@@ -923,46 +917,6 @@ function cloud3(W,H,T){
   for(let b=0;b<NB;b++)cnt[b+1]+=cnt[b];const ord=new Int32Array(cntV);for(let i=0;i<n;i++)if(vis[i])ord[cnt[bk[i]]++]=i;
   return {PX,PY,PZ,PK,LV2,LC,IN,CC,VV,WL,AL,ord,zmin,zr,L:Ls,F,r:(s/R)*DRK()*(1+.25*F),SZ,cell};
 }
-/* ---------- Particles: a lit 3D icon drawn only in fine grain ----------
-   1. Ink per spot: the 3D surface is lit as usual, and how much ink a spot gets (how many particles land there) is its tone.
-      On a dark ground lit faces pack almost solid and shadows empty into the ground; on a light ground it flips, like a stipple drawing.
-   2. Spray: wherever ink meets less ink (the outline, or a lit face next to a shadow), particles leave the dense side,
-      drift toward the empty side and thin out with distance, looping slowly, so the shape reads full and dispersed at once.
-   Surface points are z-buffered into a screen grid (front-most wins), then every pixel block of the icon draws a particle
-   with probability = ink. Spray particles are emitted along the ink gradient. */
-const PT=()=>!!S.ptc&&S.d3&&!LK();
-let ptcImg=null;
-const ihash=(x,y,s)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(s,2246822519);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
-function drawPtc(g,W,H,T){
-  const {s,x0,y0}=morphGeom(W,H),G=Math.round(R3()*.9),v=view3(),o=[0,0,1,0,-1,0,0,1,0],q=[0,0,0,1],NR=[0,0,0],[LX,LY,LZ]=lightV(),amb=1-S.d3light,darkG=lum(col.bg)<.45,heat=S.cflow==='heat'||HF();
-  const cols=(heat?heatLv():levels('morph').cols).map(c=>toRGB(c)),hph=clk/1000*S.hspd*.22,htm=clk/1000,[HX,HY,HZ]=heatLight(htm,S.hdrift);
-  const ZB=new Float32Array(G*G).fill(-1e9),INK=new Float32Array(G*G),LVb=new Uint8Array(G*G),HAS=new Uint8Array(G*G);
-  for(let i=0;i<n;i++){pos(i,T,o);if(!INS(o[2]))continue;rot3(o[5],o[6],o[7],v,NR);const x1=NR[0],y1=NR[1],z2=NR[2];if(z2<-.05&&phase!=='transit')continue;
-    proj(o[0],o[1],o[3],v,q);const gx=(q[0]*G)|0,gy=(q[1]*G)|0;if(gx<0||gy<0||gx>=G||gy>=G)continue;const k=gy*G+gx;if(q[2]<=ZB[k])continue;ZB[k]=q[2];
-    const dl=x1*LX+y1*LY+z2*LZ,lam=Math.max(0,dl),sh=amb+(1-amb)*lam,lw=Math.max(0,Math.min(1,(dl+.3)/1.3)),lit=darkG?lw:1-lw,cl=Math.max(0,Math.min(1,(lit-.28)/(.3+.3*amb)));INK[k]=cl*cl*(3-2*cl);const lt=darkG?sh:1-sh*.92;/* ink from the light alone (ambient adds no particles): faces turned away go fully empty, lit faces pack solid; Shadow softens the falloff */HAS[k]=1;
-    LVb[k]=lev(heat?heatT(heatF(o[8]||0,Math.max(0,x1*HX+y1*HY+z2*HZ),o[0],o[1],S.hsrc,S.hliq,htm),S.hband,hph)*(LV-1)/LV:.1+.9*lt)}
-  // close the small holes perspective leaves between surface points
-  for(let pass=0;pass<3;pass++){const add=[];for(let y=1;y<G-1;y++)for(let x=1;x<G-1;x++){const k=y*G+x;if(HAS[k])continue;let c=0,a=0,lv=0;
-      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const j=k+dy*G+dx;if(HAS[j]){c++;a+=INK[j];lv=LVb[j]}}if(c>=4)add.push(k,a/c,lv)}
-    for(let t=0;t<add.length;t+=3){HAS[add[t]]=1;INK[add[t]]=add[t+1];LVb[add[t]]=add[t+2]}}
-  const dmax=.55+.45*S.pgrain;
-  // pixels
-  const gp=Math.max(1,Math.round(W/1000)),bg=toRGB(col.bg);
-  if(!ptcImg||ptcImg.width!==W||ptcImg.height!==H)ptcImg=g.createImageData(W,H);const D=ptcImg.data;
-  if(noBg)D.fill(0);else{for(let p=0;p<D.length;p+=4){D[p]=bg[0];D[p+1]=bg[1];D[p+2]=bg[2];D[p+3]=255}}
-  const plot=(X,Y,c,a)=>{X|=0;Y|=0;if(X<0||Y<0||X+gp>W||Y+gp>H)return;for(let yy=0;yy<gp;yy++){let p=((Y+yy)*W+X)*4;for(let xx=0;xx<gp;xx++,p+=4){D[p]+=(c[0]-D[p])*a;D[p+1]+=(c[1]-D[p+1])*a;D[p+2]+=(c[2]-D[p+2])*a;D[p+3]+=(255-D[p+3])*a}}};
-  const nearLv=(fx,fy)=>{const x=Math.round(fx),y=Math.round(fy);for(let r=1;r<3;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const j=(y+dy)*G+x+dx;if(j>=0&&j<G*G&&HAS[j])return LVb[j]}return LV-1},seed=(clk/80)|0,cg=s/G,inkAt=(fx,fy)=>{const x=Math.floor(fx),y=Math.floor(fy);if(x<0||y<0||x>=G-1||y>=G-1)return 0;const ax=fx-x,ay=fy-y,k=y*G+x;return (INK[k]*(1-ax)+INK[k+1]*ax)*(1-ay)+(INK[k+G]*(1-ax)+INK[k+G+1]*ax)*ay};
-  for(let Y=Math.max(0,y0|0);Y<Math.min(H,y0+s);Y+=gp)for(let X=Math.max(0,x0|0);X<Math.min(W,x0+s);X+=gp){const fx=(X-x0)/cg-.5,fy=(Y-y0)/cg-.5,k=Math.round(fy)*G+Math.round(fx);
-    if(k<0||k>=G*G)continue;const ink=inkAt(fx,fy)*dmax;if(ink<=0||ihash(X,Y,seed)>=ink)continue;plot(X,Y,cols[HAS[k]?LVb[k]:nearLv(fx,fy)],1)}
-  // spray: from dense ink toward less ink, along the ink gradient
-  if(S.pscat>0){const B=new Float32Array(G*G);for(let y=1;y<G-1;y++)for(let x=1;x<G-1;x++){const k=y*G+x;let a=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)a+=INK[k+dy*G+dx];B[k]=a/9}
-    const E=[];let sum=0;for(let y=2;y<G-2;y++)for(let x=2;x<G-2;x++){const k=y*G+x;if(!HAS[k]||INK[k]<.1)continue;const gx=(B[k+1]-B[k-1])/2,gy=(B[k+G]-B[k-G])/2,m=Math.hypot(gx,gy);if(m<.01)continue;const e=INK[k]*m;E.push(k,-gx/m,-gy/m,e);sum+=e}
-    const budget=Math.round(W*H*.16*S.pscat*(.5+.5*S.pgrain)),reach=s*(.06+.24*S.pscat),tm=clk/1000;
-    for(let t=0;t<E.length;t+=4){const k=E[t],dx=E[t+1],dy=E[t+2],cnt=E[t+3]/sum*budget,nn=Math.floor(cnt)+(hash(k,5)<cnt%1?1:0),c=cols[LVb[k]],cx=x0+(k%G+.5)*cg,cy=y0+((k/G|0)+.5)*cg,base=Math.atan2(dy,dx);
-      for(let j=0;j<nn;j++){const h1=hash(k*37+j,11),h2=hash(k*37+j,23),h3=hash(k*37+j,47),u=(h1+tm*.05*(.4+h2))%1,a=base+(h2-.5)*1.5*(.6+u),d=Math.pow(u,2.1)*reach*(.3+.7*h3);
-        plot(cx+(hash(k*37+j,61)-.5)*cg*1.6+Math.cos(a)*d,cy+(hash(k*37+j,89)-.5)*cg*1.6+Math.sin(a)*d,c,Math.pow(1-u,1.4)*.95)}}}
-  g.putImageData(ptcImg,0,0);
-}
 const qCol={};
 function draw3D(g,W,H,T){
   bgFill(g,W,H);const c=cloud3(W,H,T),R0=c.r*1.6,MX=mixPrep(),SL=MX.rows.slice(0,MX.n),shS=SL.map(r=>c.L.cols.map(cl=>sheet(r.nm,MX.colOn?r.c:cl,R0,0))),vsS=SL.map(r=>variants(r.nm)),unitS=SL.map(r=>new Path2D((DOTS[r.nm]||DOTS.circle).d(1))),bgS=SL.map(r=>DOTS[r.nm]&&DOTS[r.nm].bg?new Path2D(DOTS[r.nm].bg(1)):null),img=S.d3col&&!MX.colOn,NO=c.ord.length,V=MX.n>1?new Float32Array(NO):null;
@@ -1003,7 +957,7 @@ function lbAt(P,x,y,r,cell,o){
 /* Refine: draw the dots on a clear layer, blur it and cut it at half strength, so neighbouring dots melt into one smooth solid */
 const offC=document.createElement('canvas'),offG=offC.getContext('2d');
 function render(g,W,H,T,clear=false){
-  if(!S.refine||PT()){noBg=clear;try{draw(g,W,H,T)}finally{noBg=false}return}
+  if(!S.refine){noBg=clear;try{draw(g,W,H,T)}finally{noBg=false}return}
   if(offC.width!==W||offC.height!==H){offC.width=W;offC.height=H}
   noBg=true;try{draw(offG,W,H,T)}finally{noBg=false}
   const cell=morphGeom(W,H).s/(LK()?S.lres:S.d3?R3():S.res);
@@ -1036,7 +990,6 @@ function linkedSvg(W,T){
 }
 function draw(g,W,H,T){
   if(LK())return drawLinked(g,W,H,T);
-  if(PT())return drawPtc(g,W,H,T);
   if(S.d3)return draw3D(g,W,H,T);
   bgFill(g,W,H);
   const {s,x0,y0,cell}=morphGeom(W,H),R=S.res,L=levels('morph'),MX=mixPrep(),shs=MX.rows.slice(0,MX.n).map(r=>L.cols.map((c,l)=>sheet(r.nm,MX.colOn?r.c:c,cell*DRK()*L.sz[l],0))),shF=MX.rows.slice(0,MX.n).map(r=>L.cols.map(c=>sheet(r.nm,MX.colOn?r.c:c,cell*DRK(),0))),o=[0,0,1,0,-1];
@@ -1186,7 +1139,7 @@ strip.addEventListener('click',e=>{const b=e.target.closest('.hi');if(b)morphTo(
 
 /* ---------- controls ---------- */
 const fmt={hold:v=>v.toFixed(1)+' s',dur:v=>v.toFixed(1)+' s',stag:v=>Math.round(v*100)+'%',disp:v=>Math.round(v*100)+'%',dkeep:v=>Math.round(v*100)+'% of spots',lAz:v=>['top','top-right','right','bottom-right','bottom','bottom-left','left','top-left'][Math.round(((v%360)+360)%360/45)%8]+' · '+v+'°',lEl:v=>v+'°',res:v=>v+' × '+v+' · '+(Math.min(stage.clientWidth||600,stage.clientHeight||600)*.94/(S.d3?Math.min(v,160):v)).toFixed(1)+' px',d3yaw:v=>v+'°',d3roll:v=>v+'°',lbS:v=>Math.round(v)+'',lbE:v=>Math.round(v)+'',size:v=>Math.round(v*100)+'%',
-  hpulse:v=>Math.round(v*100)+'%',pscat:v=>Math.round(v*100)+'%',pgrain:v=>Math.round(v*100)+'%',hliq:v=>Math.round(v*100)+'%',hband:v=>v.toFixed(2).replace(/\.?0+$/,'')+'×',hspd:v=>Math.abs(v)<.001?'Still':(v>0?'Out ':'In ')+Math.round(Math.abs(v)*100)+'%',hdrift:v=>Math.round(v*100)+'%',hlit:v=>Math.round(v*100)+'%',picon:v=>Math.round(v*100)+'%',pcell:v=>v+' px',psp:v=>Math.round(1/v)+' / cell',psize:v=>Math.round(v*100)+'%',pin:v=>v.toFixed(2),pgap:v=>v.toFixed(3),pwave:v=>Math.round(v*100)+'%',dspread:v=>Math.round(v*100)+'%',ddepth:v=>Math.round(v*100)+'%',lres:v=>v+' × '+v,pfap:v=>Math.round(v*100)+'%',pfzoom:v=>'about '+Math.max(1,Math.round(v*S.pfap))+' fringe orders',pfexp:v=>v.toFixed(1),pfspec:v=>Math.round(v*100)+'%',pfbal:v=>Math.round(v*100)+'%',pfcut:v=>Math.round(v*100)+'%',pfband:v=>v.toFixed(1)+'×',pfgrid:v=>v+' across',d3depth:v=>Math.round(v*100)+'%',d3bev:v=>v?Math.round(v*100)+'%':'Sharp',d3tap:v=>(v>0?'Back ':v<0?'Front ':'')+Math.round(Math.abs(v)*100)+'%',d3wall:v=>v<=1?'Solid':'Every '+v+' layers',d3spd:v=>(1/v).toFixed(1)+' s a turn',d3tilt:v=>v+'°',d3light:v=>Math.round(v*100)+'%',neck:v=>Math.round(v*100)+'%'};
+  hpulse:v=>Math.round(v*100)+'%',hliq:v=>Math.round(v*100)+'%',hband:v=>v.toFixed(2).replace(/\.?0+$/,'')+'×',hspd:v=>Math.abs(v)<.001?'Still':(v>0?'Out ':'In ')+Math.round(Math.abs(v)*100)+'%',hdrift:v=>Math.round(v*100)+'%',hlit:v=>Math.round(v*100)+'%',picon:v=>Math.round(v*100)+'%',pcell:v=>v+' px',psp:v=>Math.round(1/v)+' / cell',psize:v=>Math.round(v*100)+'%',pin:v=>v.toFixed(2),pgap:v=>v.toFixed(3),pwave:v=>Math.round(v*100)+'%',dspread:v=>Math.round(v*100)+'%',ddepth:v=>Math.round(v*100)+'%',lres:v=>v+' × '+v,pfap:v=>Math.round(v*100)+'%',pfzoom:v=>'about '+Math.max(1,Math.round(v*S.pfap))+' fringe orders',pfexp:v=>v.toFixed(1),pfspec:v=>Math.round(v*100)+'%',pfbal:v=>Math.round(v*100)+'%',pfcut:v=>Math.round(v*100)+'%',pfband:v=>v.toFixed(1)+'×',pfgrid:v=>v+' across',d3depth:v=>Math.round(v*100)+'%',d3bev:v=>v?Math.round(v*100)+'%':'Sharp',d3tap:v=>(v>0?'Back ':v<0?'Front ':'')+Math.round(Math.abs(v)*100)+'%',d3wall:v=>v<=1?'Solid':'Every '+v+' layers',d3spd:v=>(1/v).toFixed(1)+' s a turn',d3tilt:v=>v+'°',d3light:v=>Math.round(v*100)+'%',neck:v=>Math.round(v*100)+'%'};
 const dotPick=$('#dotPick');
 /* styles you hide with × stay out of the picker until you bring them back */
 const hidDots=()=>Array.isArray(S.hideDots)?S.hideDots.filter(k=>DOTS[k]):[];
@@ -1347,7 +1300,7 @@ function syncUI(){
   $('#customCols').hidden=S.mode!=='custom';$('#heatBox').hidden=S.cflow!=='heat'&&!HF();for(const id of ['bLoop','bOnce','morphNote'])$('#'+id).hidden=HF();$('#d3Body').hidden=!S.d3;$('#extBox').hidden=S.d3shape!=='extrude';$('#moreGrp').querySelectorAll('[data-k=d3bevR],[data-k=d3faces],[data-k=d3wall]').forEach(e=>e.closest('.sel,.rg').hidden=S.d3shape!=='extrude');
   const d3n=S.d3&&!LK();$('#coreRow').hidden=d3n;$('#haloLbl').textContent=d3n?'Glow spread':'Halo spread';$('#densNote').textContent=d3n?'Gradient and light only change colour. Dot size and spacing come from Grid, Dot density and Dot size. The glow outside the shape fades out.':'Gradient only changes colour inside the shape. Dot size and spacing come from Grid, Dot density and Dot size. The halo outside fades out.';
   if($('#gBar'))rampUI();
-  $('#b3d').setAttribute('aria-pressed',!!S.d3);$('#bPtc').setAttribute('aria-pressed',PT());$('#bPtc').textContent='Particles: '+(PT()?'on':'off');$('#ptcBox').hidden=!S.ptc;$('#b3d').textContent='3D: '+(S.d3?'on':'off');stage.classList.toggle('d3',!!S.d3);
+  $('#b3d').setAttribute('aria-pressed',!!S.d3);$('#b3d').textContent='3D: '+(S.d3?'on':'off');stage.classList.toggle('d3',!!S.d3);
   grid.classList.toggle('nums',S.nums);$('#bNums').textContent=S.nums?'Hide numbers':'Show numbers';
   $('#lbBody').hidden=!S.lb;$('#ureadRow').hidden=$('#ucolRow').hidden=!ICONS.some(c=>c.up&&!c.gone);
   const vw=S.d3mo==='still'&&!S.d3roll?Object.keys(VIEWS).find(k=>VIEWS[k][0]===S.d3tilt&&VIEWS[k][1]===S.d3yaw):null;
@@ -1355,7 +1308,6 @@ function syncUI(){
 }
 for(const el of $$('[data-k]'))el.addEventListener('input',()=>{
   const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:(el.type==='range'||el.hasAttribute('data-num'))?+el.value:el.value;
-  if(k==='ptc'&&S.ptc&&!S.d3)set3D(true);
   if(k==='anim'&&HF()){setLoop(false);if(!S.d3){set3D(true)}if(phase==='transit')arrive(clk)}
   if(k==='ucol'){S.d3col=S.ucol==='orig';if(typeof cache!=='undefined')cache.clear()}
   save();syncUI();
@@ -1375,7 +1327,6 @@ lpad.addEventListener('pointerdown',e=>{lpad.setPointerCapture(e.pointerId);lpad
 $('#gdReset').onclick=()=>{S.res=DEF.res;S.dkeep=1;S.size=DEF.size;save();syncUI();if(phase!=='idle')morphTo(B>=0?B:A);dirty=true;toast('Grid, density and size are back to default.')};
 function set3D(v){S.d3=v;save();syncUI();if(phase!=='idle')morphTo(B>=0?B:A);dirty=true}
 $('#b3d').onclick=()=>set3D(!S.d3);
-$('#bPtc').onclick=()=>{S.ptc=!PT();if(S.ptc&&!S.d3)set3D(true);save();syncUI();dirty=true};
 stage.addEventListener('pointerdown',e=>{if(!S.d3)return;dragging={x:e.clientX,y:e.clientY,a:dragOff,t:S.d3tilt};stage.classList.add('drag');stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!dragging)return;dragOff=dragging.a+(e.clientX-dragging.x)*.012;S.d3tilt=Math.max(-90,Math.min(90,Math.round(dragging.t-(e.clientY-dragging.y)*.25)));dirty=true});
 const wrap180=v=>{v=((v+180)%360+360)%360-180;return Math.round(v)};
@@ -1558,7 +1509,7 @@ async function saveFile(name,data){
 }
 const toPng=(c,name)=>c.toBlob(b=>b&&saveFile(name,b),'image/png');
 const pngCanvas=()=>{const c=document.createElement('canvas');c.width=c.height=2048;render(c.getContext('2d'),2048,2048,prog(clk));return c};
-const svgNow=()=>{const T=prog(clk);if(LK())return linkedSvg(1024,T);if(PT()){const c=document.createElement('canvas');c.width=c.height=1024;drawPtc(c.getContext('2d'),1024,1024,T);return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><image width="1024" height="1024" href="${c.toDataURL('image/png')}"/></svg>`}if(S.d3)return svg3D(1024,T);const M=morphItems(1024,1024,T);return dotsSvg(1024,1024,col.bg,M.items,M.kinds,M.r,M.sp)};
+const svgNow=()=>{const T=prog(clk);if(LK())return linkedSvg(1024,T);if(S.d3)return svg3D(1024,T);const M=morphItems(1024,1024,T);return dotsSvg(1024,1024,col.bg,M.items,M.kinds,M.r,M.sp)};
 $('#bPng').onclick=()=>toPng(pngCanvas(),base()+'.png');
 $('#bSvg').onclick=()=>{saveFile(base()+'.svg',svgNow());if(S.refine)toast('SVG keeps the separate dots. Refine shows in PNG and recordings.')};
 /* copy: SVG as text (Figma pastes it as vectors) or PNG as an image */
