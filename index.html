@@ -439,6 +439,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 .dots button{position:relative}
 .dots .dx{position:absolute;right:3px;top:1px;width:18px;height:18px;line-height:17px;border-radius:50%;font-size:13px;color:var(--mute);display:none}
 .dots button:hover .dx{display:block}.dots .dx:hover{background:var(--hover);color:var(--ink)}
+.dots .dshow{grid-column:1/-1;justify-self:start;margin-top:2px}
 .dots .addst{border-style:dashed;border-color:var(--strong);color:var(--ink2);background:none}
 .dots .addst svg{background:none}
 .ast{width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);font:12px/1.4 var(--mono);padding:8px;resize:vertical;margin:4px 0 6px}
@@ -1140,12 +1141,16 @@ strip.addEventListener('click',e=>{const b=e.target.closest('.hi');if(b)morphTo(
 const fmt={hold:v=>v.toFixed(1)+' s',dur:v=>v.toFixed(1)+' s',stag:v=>Math.round(v*100)+'%',disp:v=>Math.round(v*100)+'%',dkeep:v=>Math.round(v*100)+'% of spots',lAz:v=>['top','top-right','right','bottom-right','bottom','bottom-left','left','top-left'][Math.round(((v%360)+360)%360/45)%8]+' · '+v+'°',lEl:v=>v+'°',res:v=>v+' × '+v+' · '+(Math.min(stage.clientWidth||600,stage.clientHeight||600)*.94/(S.d3?Math.min(v,160):v)).toFixed(1)+' px',d3yaw:v=>v+'°',d3roll:v=>v+'°',lbS:v=>Math.round(v)+'',lbE:v=>Math.round(v)+'',size:v=>Math.round(v*100)+'%',
   hpulse:v=>Math.round(v*100)+'%',hliq:v=>Math.round(v*100)+'%',hband:v=>v.toFixed(2).replace(/\.?0+$/,'')+'×',hspd:v=>Math.abs(v)<.001?'Still':(v>0?'Out ':'In ')+Math.round(Math.abs(v)*100)+'%',hdrift:v=>Math.round(v*100)+'%',hlit:v=>Math.round(v*100)+'%',picon:v=>Math.round(v*100)+'%',pcell:v=>v+' px',psp:v=>Math.round(1/v)+' / cell',psize:v=>Math.round(v*100)+'%',pin:v=>v.toFixed(2),pgap:v=>v.toFixed(3),pwave:v=>Math.round(v*100)+'%',dspread:v=>Math.round(v*100)+'%',ddepth:v=>Math.round(v*100)+'%',lres:v=>v+' × '+v,pfap:v=>Math.round(v*100)+'%',pfzoom:v=>'about '+Math.max(1,Math.round(v*S.pfap))+' fringe orders',pfexp:v=>v.toFixed(1),pfspec:v=>Math.round(v*100)+'%',pfbal:v=>Math.round(v*100)+'%',pfcut:v=>Math.round(v*100)+'%',pfband:v=>v.toFixed(1)+'×',pfgrid:v=>v+' across',d3depth:v=>Math.round(v*100)+'%',d3bev:v=>v?Math.round(v*100)+'%':'Sharp',d3tap:v=>(v>0?'Back ':v<0?'Front ':'')+Math.round(Math.abs(v)*100)+'%',d3wall:v=>v<=1?'Solid':'Every '+v+' layers',d3spd:v=>(1/v).toFixed(1)+' s a turn',d3tilt:v=>v+'°',d3light:v=>Math.round(v*100)+'%',neck:v=>Math.round(v*100)+'%'};
 const dotPick=$('#dotPick');
-function renderDots(){dotPick.innerHTML=Object.entries(DOTS).map(([k,st])=>{const vs=variants(k);
+/* styles you hide with × stay out of the picker until you bring them back */
+const hidDots=()=>Array.isArray(S.hideDots)?S.hideDots.filter(k=>DOTS[k]):[];
+function renderDots(){dotPick.innerHTML=Object.entries(DOTS).filter(([k])=>!hidDots().includes(k)).map(([k,st])=>dotBtn(k,st).replace(/<\/button>$/,st.custom?'</button>':`<span class="dx" data-hidestyle="${k}" role="button" aria-label="Hide ${esc(st.label)}" title="Hide this style">×</span></button>`)).join('')+ADDST+(hidDots().length?`<button class="lnk dshow" id="bShowSt">Show hidden styles (${hidDots().length})</button>`:'')}
+function dotBtn(k,st){const vs=variants(k);
   if(st.line){const pen=svgPen(),P=[[8,9],[20,9],[32,21],[44,21]];neck(pen,8,9,20,9,5,0,1);neck(pen,20,9,32,21,5,1,1);neck(pen,32,21,44,21,5,0,1);
     return `<button data-dot="${k}" aria-pressed="false"><svg viewBox="0 0 56 28" style="background:#f2f2f2;fill:#2d2d2d">${P.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')}<path d="${pen.d()}"/></svg>${esc(st.label)}</button>`}
   if(st.bg)return `<button data-dot="${k}" aria-pressed="false"><svg viewBox="0 0 56 28" style="background:#111">${[0,1,2].map(q=>`<g transform="translate(${10+q*18} 14)"><path d="${st.bg(8)}" fill="${st.bgc}"/><path d="${st.d(8)}" fill="${st.fgc}"/></g>`).join('')}</svg>${esc(st.label)}</button>`;
   const ds=[0,1,2,3].map(q=>{const v=vs[(q*5)%vs.length];return `<path d="${st.d(4.2)}" fill-rule="evenodd" transform="translate(${8+q*13} 14) rotate(${f3(v.rot*57.3)}) scale(${f3(v.sc)})"/>`}).join('');
-  return `<button data-dot="${k}" aria-pressed="false"><svg viewBox="0 0 56 28" style="background:#1b1b1b;fill:#f2f2f2">${ds}</svg>${esc(st.label)}${st.custom?`<span class="dx" data-rmstyle="${k}" role="button" aria-label="Remove ${esc(st.label)}" title="Remove">×</span>`:''}</button>`}).join('')+'<button class="addst" id="bAddSt" aria-expanded="false"><svg viewBox="0 0 56 28" aria-hidden="true"><path d="M28 7v14M21 14h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Add your own</button>'}
+  return `<button data-dot="${k}" aria-pressed="false"><svg viewBox="0 0 56 28" style="background:#1b1b1b;fill:#f2f2f2">${ds}</svg>${esc(st.label)}${st.custom?`<span class="dx" data-rmstyle="${k}" role="button" aria-label="Remove ${esc(st.label)}" title="Remove">×</span>`:''}</button>`}
+const ADDST='<button class="addst" id="bAddSt" aria-expanded="false"><svg viewBox="0 0 56 28" aria-hidden="true"><path d="M28 7v14M21 14h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Add your own</button>';
 renderDots();
 /* ---------- your own dot styles, from SVG ---------- */
 const CSK='iconmorph.styles';
@@ -1184,6 +1189,11 @@ $('#asAdd').onclick=()=>{let u=null;try{u=svgToUnit($('#asCode').value)}catch(e)
 function restyle(){filterPool();renderGrid();pick();if(phase!=='idle')morphTo(B>=0?B:A);dirty=pdirty=true}
 dotPick.addEventListener('click',e=>{
   if(e.target.closest('#bAddSt')){asShow(asBox.hidden);return}
+  if(e.target.closest('#bShowSt')){S.hideDots=[];save();renderDots();syncUI();return}
+  const hd=e.target.closest('[data-hidestyle]');if(hd){e.stopPropagation();const id=hd.dataset.hidestyle,left=Object.keys(DOTS).filter(k=>k!==id&&!hidDots().includes(k)&&!DOTS[k].line);
+    if(!left.length){toast('Keep at least one style.');return}S.hideDots=[...hidDots(),id];
+    if(Array.isArray(S.mixSet)){S.mixSet=S.mixSet.filter(k=>k!==id);if(!S.mixSet.length)S.mixSet=[left[0]]}
+    const was=LK();if(S.dot===id)S.dot=left[0];save();renderDots();syncUI();if(was!==LK())restyle();dirty=pdirty=true;toast(`Hid ${DOTS[id].label}. Show hidden styles brings it back.`);return}
   const rm=e.target.closest('[data-rmstyle]');if(rm){e.stopPropagation();const id=rm.dataset.rmstyle;myStyles=myStyles.filter(x=>x.id!==id);delete DOTS[id];try{localStorage.setItem(CSK,JSON.stringify(myStyles))}catch(err){}
     if(S.dot===id)S.dot='circle';if(Array.isArray(S.mixSet)){S.mixSet=S.mixSet.filter(k=>k!==id);if(!S.mixSet.length)S.mixSet=['circle']}sheets.clear();save();renderDots();syncUI();dirty=pdirty=true;return}
   const b=e.target.closest('[data-dot]');if(!b)return;const nm=b.dataset.dot;
