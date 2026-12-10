@@ -93,24 +93,23 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
   </div>
   <div class="grp">
     <div class="sel"><span>Animation</span><select data-k="anim"><option value="morph">Morph between icons</option><option value="heat">Heatmap flow (icon holds still)</option></select></div>
-    <div id="heatQuick" hidden>
-      <div class="sel"><span>Ramp</span><select data-k="dramp" id="hqRamp"></select></div>
+    <div id="heatBox">
       <div class="sel"><span>Heat source</span><select data-k="hsrc"><option value="light">Light sweeping the 3D form</option><option value="edge">Edges and cutouts</option><option value="core">Shape core</option></select></div>
       <label class="rg"><span>Liquid</span><output data-o="hliq"></output><input type="range" data-k="hliq" min="0" max="1" step=".05"></label>
       <label class="rg"><span>Flow</span><output data-o="hspd"></output><input type="range" data-k="hspd" min="-1" max="1" step=".05"></label>
       <label class="rg"><span>Bands</span><output data-o="hband"></output><input type="range" data-k="hband" min=".5" max="4" step=".25"></label>
       <label class="rg"><span>Light sweep</span><output data-o="hdrift"></output><input type="range" data-k="hdrift" min="0" max="1" step=".05"></label>
       <label class="rg"><span>Dot pulse</span><output data-o="hpulse"></output><input type="range" data-k="hpulse" min="0" max="1" step=".05"></label>
-      <p class="note">The 3D icon stays still and only the colours flow through its dots. Heat comes from a light sweeping over the 3D form (aim it under 3D → Light), or from the edges and cutouts. Liquid makes the bands ripple and swirl. Click any icon to switch to it. Record a WebM from Export to keep the motion.</p>
+      <p class="note">Heat comes from a light sweeping over the 3D icon, or from its edges and cutouts. Liquid makes the colours ripple. Pick the colours under Colour → Ramp.</p>
     </div>
     <button class="big" id="bNew">New layout</button>
     <button class="big" id="bLoop">Stop morph loop</button>
     <button class="big out" id="bOnce">Morph once</button>
     <p class="note" id="morphNote">Click any icon to use it. <kbd>Space</kbd> loop · <kbd>N</kbd> new layout · <kbd>M</kbd> morph once · <kbd>P</kbd> pause</p>
+    <div class="cols2"><button class="big out" id="bPres">Present full screen</button><button class="big out rec" id="bRec">Record video</button></div>
     <p class="note" id="toast" role="status" aria-live="polite"></p>
   </div>
-  <details class="grp" open><summary class="cap">Icon style</summary>
-    <label class="chk"><input type="checkbox" data-k="mix"> Mix styles: pick several, each dot takes one at random</label>
+  <details class="grp" open><summary class="cap">Dots</summary>
     <div class="dots" id="dotPick" role="group" aria-label="Icon style"></div>
     <div id="addStyle" class="mixp" hidden>
       <div class="subh">Add your own dot style</div>
@@ -123,35 +122,26 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
     <div id="tilePanel" class="mixp"><div class="cap" style="color:var(--mute);margin:8px 0 4px">Tile colours</div>
       <div class="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>Motif<input type="color" id="tcFg"></label><label>Background<input type="color" id="tcBg"></label></div>
       <p class="note">Tiles carry two colours of their own. The density gradient still sets their size.</p></div>
-    <div id="mixPanel" class="mixp">
-      <div class="cap" style="color:var(--mute);margin:10px 0 4px">Style mix</div>
-      <div class="sel"><span>Map styles by</span><select data-k="mixMap"><option value="auto">Auto</option><option value="bright">Brightness of the image</option><option value="light">Highlight and shadow</option><option value="depth">Depth (3D)</option><option value="random">Random</option></select></div>
-      <label class="chk"><input type="checkbox" data-k="mixCol"> Give each style its own colour</label>
-      <div class="mixbar" id="mixBar"></div>
-      <div id="mixRows"></div>
-      <p class="note" id="mixNote"></p>
-    </div>
     <div id="linkRow">
       <label class="rg"><span>Grid cells</span><output data-o="lres"></output><input type="range" data-k="lres" min="5" max="15" step="1"></label>
       <label class="rg"><span>Neck</span><output data-o="neck"></output><input type="range" data-k="neck" min=".1" max=".6" step=".02"></label>
     </div>
-    <p class="note" id="styleNote">Circle, Square and Bandhani use filled icons. Linked uses line icons.</p>
+    <p class="note" id="styleNote"></p>
     <div id="resRow">
     <label class="rg"><span>Grid</span><output data-o="res"></output><input type="range" data-k="res" min="8" max="240" step="4"></label>
     <label class="rg"><span>Dot density</span><output data-o="dkeep"></output><input type="range" data-k="dkeep" min=".05" max="1" step=".05"></label>
     </div>
     <label class="rg"><span>Dot size</span><output data-o="size"></output><input type="range" data-k="size" min=".04" max="1" step=".02"></label>
-    <p class="note">Grid sets how many spots there are. Density sets how many of them get a dot. Size sets how big each dot is; at the low end they become fine particles. <button class="lnk" id="gdReset">Reset these three</button></p>
+    <p class="note">Grid sets how many spots, Density how many get a dot, Size how big each dot is. <button class="lnk" id="gdReset">Reset these three</button></p>
     <label class="chk tg"><input type="checkbox" data-k="refine"> Refine: smooth the dots into a solid shape</label>
-    <p class="note">Best with a fine grid. In 3D, Refine also fills the icon in solid.</p>
   </details>
-  <details class="grp" open><summary class="cap">Icon colour and density</summary>
+  <details class="grp" open><summary class="cap">Colour</summary>
     <div class="sel"><span>Colours</span><select data-k="mode"><option value="paper">Paper</option><option value="night">Night</option><option value="auto">Follow page</option><option value="custom">Custom</option></select></div>
     <div class="cols" id="customCols" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>Ground<input type="color" data-k="ibg"></label><label>Dots<input type="color" data-k="ifg"></label></div>
     <div id="densBox">
     <div class="sel"><span>Gradient</span><select data-k="dens"><option value="off">Off</option><option value="size">Halftone size</option><option value="stipple">Stipple scatter</option><option value="dither">Ordered dither</option><option value="grain">Grain</option><option value="wave">Wave screen</option><option value="rings">Ripple rings</option><option value="diag">Line screen</option></select></div>
     <div class="sel"><span>Ramp</span><select data-k="dramp" id="mainRamp"><option value="auto">Auto</option><option value="orbital">Navy to green</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="bloom">Bloom</option><option value="lime">Lime</option><option value="ember">Ember</option><option value="mono">Greys</option><option value="single">Single colour</option><optgroup label="Heatmaps"><option value="colorama">Colorama</option><option value="candy">Candy glow</option><option value="thermal">Thermal</option><option value="solar">Solar flare</option></optgroup><optgroup label="From your swatches"><option value="apricot">Apricot sky</option><option value="dusk">Dusk</option><option value="gildmist">Gilded mist</option><option value="cobalt">Cobalt</option><option value="suntide">Sunrise tide</option><option value="indpeach">Indigo peach</option><option value="peri">Periwinkle</option><option value="buttersky">Butter sky</option><option value="meadow">Meadow</option><option value="limecream">Lime cream</option><option value="olivegold">Olive gold</option><option value="sageblush">Sage blush</option><option value="rose">Rose</option><option value="orchid">Orchid</option><option value="plum">Plum</option><option value="lilac">Lilac</option><option value="crimson">Crimson mist</option><option value="fig">Fig</option><option value="coral">Coral</option><option value="butter">Butter</option><option value="saffron">Saffron</option><option value="amber">Amber</option></optgroup></select></div>
-    <details id="rampEd" open><summary>Edit gradient colours</summary>
+    <details id="rampEd"><summary>Edit gradient colours</summary>
       <div class="gEd" id="gEd">
         <div class="gHead"><span id="gName"></span><span class="gTag" id="gTag" hidden></span><button class="gIc" id="gFlip" title="Flip gradient" aria-label="Flip gradient">⇄</button></div>
         <div class="gBar" id="gBar"><div class="gFill" id="gFill"></div><div id="gKnobs"></div></div>
@@ -169,50 +159,26 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
       <p class="note" id="gNone" hidden>Single colour has no gradient. Pick a ramp above to edit it.</p>
     </details>
     <label class="rg"><span id="haloLbl">Halo spread</span><output data-o="dspread"></output><input type="range" data-k="dspread" min=".01" max=".25" step=".01"></label>
-    <label class="rg" id="coreRow"><span>Core depth</span><output data-o="ddepth"></output><input type="range" data-k="ddepth" min=".02" max=".3" step=".01"></label>
     <p class="note" id="densNote"></p>
     </div>
-    <p class="note" id="densOff" hidden>Linked icons are drawn solid, so the density gradient is off for this style.</p>
+    <p class="note" id="densOff" hidden>Linked icons are drawn solid, so the gradient is off for this style.</p>
   </details>
   <details class="grp"><summary class="cap">3D</summary>
     <label class="chk"><input type="checkbox" data-k="d3"> Turn the icon 3D <kbd>3</kbd></label>
     <div id="d3Body">
       <div class="sel"><span>Shape</span><select data-k="d3shape"><option value="inflate">Inflated</option><option value="extrude">Extruded slab</option></select></div>
       <label class="rg"><span>Depth</span><output data-o="d3depth"></output><input type="range" data-k="d3depth" min=".05" max="1" step=".01"></label>
-      <div id="extBox" class="subp">
-        <div class="subh">Extrusion</div>
-        <label class="rg"><span>Bevel</span><output data-o="d3bev"></output><input type="range" data-k="d3bev" min="0" max=".8" step=".02"></label>
-        <div class="sel"><span>Bevel shape</span><select data-k="d3bevR"><option value="round">Rounded</option><option value="chamfer">Chamfer</option></select></div>
-        <div class="sel"><span>Faces</span><select data-k="d3faces"><option value="both">Front, back and sides</option><option value="front">Front and sides</option><option value="sides">Sides only</option></select></div>
-        <label class="rg"><span>Side wall</span><output data-o="d3wall"></output><input type="range" data-k="d3wall" min="1" max="6" step="1"></label>
-      </div>
+      <div id="extBox"><label class="rg"><span>Bevel</span><output data-o="d3bev"></output><input type="range" data-k="d3bev" min="0" max=".8" step=".02"></label></div>
       <label class="rg"><span>Taper</span><output data-o="d3tap"></output><input type="range" data-k="d3tap" min="-.8" max=".8" step=".02"></label>
       <div class="sel"><span>Motion</span><select data-k="d3mo"><option value="spin">Spin</option><option value="sway">Sway</option><option value="still">Still, drag to turn</option></select></div>
-      <label class="rg"><span>Speed</span><output data-o="d3spd"></output><input type="range" data-k="d3spd" min=".03" max=".6" step=".01"></label>
       <div class="subh" style="margin-top:10px">View angle</div>
       <div class="views" id="views"><button data-view="front">Front</button><button data-view="back">Back</button><button data-view="left">Left</button><button data-view="right">Right</button><button data-view="top">Top</button><button data-view="bottom">Bottom</button><button data-view="iso">Iso</button><button data-view="three">¾</button></div>
-      <label class="rg"><span>X · tilt</span><output data-o="d3tilt"></output><input type="range" data-k="d3tilt" min="-90" max="90" step="1"></label>
-      <label class="rg"><span>Y · turn</span><output data-o="d3yaw"></output><input type="range" data-k="d3yaw" min="-180" max="180" step="1"></label>
-      <label class="rg"><span>Z · roll</span><output data-o="d3roll"></output><input type="range" data-k="d3roll" min="-180" max="180" step="1"></label>
-      <p class="note">Picking a view stops the spin. Or click an axis on the compass on the stage.</p>
-      <div class="subh" style="margin-top:10px">Colour flow</div>
-      <div class="sel"><span>Colours follow</span><select data-k="cflow"><option value="light">The light</option><option value="heat">Heatmap (shape contours)</option></select></div>
-      <div id="heatBox">
-        <div class="sel"><span>Heat source</span><select data-k="hsrc"><option value="light">Light sweeping the 3D form</option><option value="edge">Edges and cutouts</option><option value="core">Shape core</option></select></div>
-        <label class="rg"><span>Liquid</span><output data-o="hliq"></output><input type="range" data-k="hliq" min="0" max="1" step=".05"></label>
-        <label class="rg"><span>Bands</span><output data-o="hband"></output><input type="range" data-k="hband" min=".5" max="4" step=".25"></label>
-        <label class="rg"><span>Flow</span><output data-o="hspd"></output><input type="range" data-k="hspd" min="-1" max="1" step=".05"></label>
-        <label class="rg"><span>Light sweep</span><output data-o="hdrift"></output><input type="range" data-k="hdrift" min="0" max="1" step=".05"></label>
-        <label class="rg"><span>Light shading</span><output data-o="hlit"></output><input type="range" data-k="hlit" min="0" max="1" step=".05"></label>
-        <p class="note">Like a colour-mapped 3D render: heat comes from a light sweeping over the form, or from the edges and cutouts, and the gradient loops over it without a seam. Flow above 0 sends colours away from the hot spot, below 0 toward it. Light sweep moves the light; Liquid makes the bands ripple. Try the Heatmap ramps.</p>
-      </div>
+      <p class="note">Or click an axis on the compass on the stage, or drag the stage to turn it.</p>
+      <div class="sel"><span>3D colours follow</span><select data-k="cflow"><option value="light">The light</option><option value="heat">Heatmap (set under Animation)</option></select></div>
       <div class="subh" style="margin-top:10px">Light</div>
       <div class="lgt"><div class="lpad" id="lpad" title="Drag to move the light"><i id="lsun"></i></div>
-        <div><label class="rg"><span>Comes from</span><output data-o="lAz"></output><input type="range" data-k="lAz" min="0" max="355" step="5"></label>
-        <label class="rg"><span>Height</span><output data-o="lEl"></output><input type="range" data-k="lEl" min="0" max="90" step="5"></label>
-        <label class="rg"><span>Shadow</span><output data-o="d3light"></output><input type="range" data-k="d3light" min="0" max="1" step=".05"></label></div></div>
-      <p class="note">Drag on the ball to aim the light. Lit sides take the light end of the gradient, shadows the dark end. Colours always follow the light, never chance.</p>
-      <p class="note">Drag the stage to turn it by hand. For 3D icon renders, such as 3dicons.co, paste or upload the PNG and use Inflated with the image's own colours.</p>
+        <div><label class="rg"><span>Shadow</span><output data-o="d3light"></output><input type="range" data-k="d3light" min="0" max="1" step=".05"></label></div></div>
+      <p class="note">Drag on the ball to aim the light. Lit sides take the light end of the gradient.</p>
     </div>
   </details>
   <details class="grp" id="lbGrp"><summary class="cap">Layer blur</summary>
@@ -224,20 +190,39 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
       <button class="lnk" id="lbReset">Reset the points</button>
     </div>
   </details>
-  <details class="grp"><summary class="cap">Morph transport</summary>
+  <details class="grp" id="moreGrp"><summary class="cap">More settings</summary>
+    <div class="subh">Style mix</div>
+    <label class="chk"><input type="checkbox" data-k="mix"> Mix several dot styles</label>
+    <div id="mixPanel" class="mixp">
+      <div class="cap" style="color:var(--mute);margin:10px 0 4px">Style mix</div>
+      <div class="sel"><span>Map styles by</span><select data-k="mixMap"><option value="auto">Auto</option><option value="bright">Brightness of the image</option><option value="light">Highlight and shadow</option><option value="depth">Depth (3D)</option><option value="random">Random</option></select></div>
+      <label class="chk"><input type="checkbox" data-k="mixCol"> Give each style its own colour</label>
+      <div class="mixbar" id="mixBar"></div>
+      <div id="mixRows"></div>
+      <p class="note" id="mixNote"></p>
+    </div>
+    <div class="subh" style="margin-top:10px">Morph timing</div>
     <label class="rg"><span>Hold</span><output data-o="hold"></output><input type="range" data-k="hold" min="0" max="6" step=".1"></label>
     <label class="rg"><span>Transit</span><output data-o="dur"></output><input type="range" data-k="dur" min=".3" max="5" step=".1"></label>
     <label class="rg"><span>Stagger</span><output data-o="stag"></output><input type="range" data-k="stag" min="0" max=".8" step=".05"></label>
     <label class="rg"><span>Displacement</span><output data-o="disp"></output><input type="range" data-k="disp" min="0" max="1" step=".05"></label>
     <div class="sel"><span>Path</span><select data-k="path"><option value="scan">Scan wipe</option><option value="radial">Radial sweep</option><option value="scatter">Scatter</option></select></div>
-    <div class="sel"><span>Next target</span><select data-k="next"><option value="random">Random in layout</option><option value="layout">New layout each cycle</option><option value="order">In order</option></select></div>
+    <div class="sel"><span>Next icon</span><select data-k="next"><option value="random">Random in layout</option><option value="layout">New layout each cycle</option><option value="order">In order</option></select></div>
     <label class="chk"><input type="checkbox" data-k="snap"> Snap to grid in transit</label>
-  </details>
-  <details class="grp"><summary class="cap">Layout and stage</summary>
-    <div class="sel"><span>Layout</span><select data-k="n" data-num><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option></select></div>
-    <label class="chk"><input type="checkbox" data-k="nums"> Show numbers</label>
-    <button class="big out" id="bPres">Present full screen</button>
-    <button class="big out rec" id="bRec">Record WebM</button>
+    <div class="sel"><span>Layout size</span><select data-k="n" data-num><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option></select></div>
+    <div class="subh" style="margin-top:10px">Colour</div>
+    <label class="rg" id="coreRow"><span>Core depth</span><output data-o="ddepth"></output><input type="range" data-k="ddepth" min=".02" max=".3" step=".01"></label>
+    <label class="rg"><span>Light shading</span><output data-o="hlit"></output><input type="range" data-k="hlit" min="0" max="1" step=".05"></label>
+    <div class="subh" style="margin-top:10px">3D</div>
+    <div class="sel"><span>Bevel shape</span><select data-k="d3bevR"><option value="round">Rounded</option><option value="chamfer">Chamfer</option></select></div>
+    <div class="sel"><span>Faces</span><select data-k="d3faces"><option value="both">Front, back and sides</option><option value="front">Front and sides</option><option value="sides">Sides only</option></select></div>
+    <label class="rg"><span>Side wall</span><output data-o="d3wall"></output><input type="range" data-k="d3wall" min="1" max="6" step="1"></label>
+    <label class="rg"><span>Speed</span><output data-o="d3spd"></output><input type="range" data-k="d3spd" min=".03" max=".6" step=".01"></label>
+    <label class="rg"><span>X · tilt</span><output data-o="d3tilt"></output><input type="range" data-k="d3tilt" min="-90" max="90" step="1"></label>
+    <label class="rg"><span>Y · turn</span><output data-o="d3yaw"></output><input type="range" data-k="d3yaw" min="-180" max="180" step="1"></label>
+    <label class="rg"><span>Z · roll</span><output data-o="d3roll"></output><input type="range" data-k="d3roll" min="-180" max="180" step="1"></label>
+    <label class="rg"><span>Comes from</span><output data-o="lAz"></output><input type="range" data-k="lAz" min="0" max="355" step="5"></label>
+    <label class="rg"><span>Height</span><output data-o="lEl"></output><input type="range" data-k="lEl" min="0" max="90" step="5"></label>
     <p class="note" id="credit">Filled and line icons from <a href="https://phosphoricons.com">Phosphor Icons</a> v2.1.1, MIT licence. Brand logos left out.</p>
   </details>
 </aside>
@@ -457,6 +442,8 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 .dots .addst{border-style:dashed;border-color:var(--strong);color:var(--ink2);background:none}
 .dots .addst svg{background:none}
 .ast{width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);font:12px/1.4 var(--mono);padding:8px;resize:vertical;margin:4px 0 6px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cols2 .big{margin:0 0 8px}
+body.central [data-dot=linked],body.central #lnSeg{display:none!important}
 .asr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:6px}.asr .big{min-height:32px}
 /* source panel: Icons / Templates switch */
 .src .bar{align-items:center}
@@ -1298,9 +1285,9 @@ function syncUI(){
   if(typeof lpadUI==='function')lpadUI();
   const mixOn=S.mix&&!LK();for(const b of $$('[data-dot]'))b.setAttribute('aria-pressed',mixOn?styles().includes(b.dataset.dot):b.dataset.dot===S.dot);
   mixUI();
-  $('#styleNote').textContent=mixOn?`Mixing ${styles().map(k=>DOTS[k].label.toLowerCase()).join(', ')}. Click a style to add or remove it. Linked can't be mixed.`:'Circle, Square and Bandhani use filled icons. Linked uses line icons.';
+  $('#styleNote').textContent=mixOn?`Mixing ${styles().map(k=>DOTS[k].label.toLowerCase()).join(', ')}. Click a style to add or remove it. Linked can't be mixed.`:CENTRAL?'':'Linked uses line icons; the other styles use filled icons.';$('#styleNote').hidden=!$('#styleNote').textContent;
   $('#linkRow').hidden=!LK();$('#densBox').hidden=LK();$('#densOff').hidden=!LK();$('#resRow').hidden=LK();
-  $('#customCols').hidden=S.mode!=='custom';$('#heatBox').hidden=S.cflow!=='heat'&&!HF();$('#heatQuick').hidden=!HF();for(const id of ['bLoop','bOnce','morphNote'])$('#'+id).hidden=HF();$('#d3Body').hidden=!S.d3;$('#extBox').hidden=S.d3shape!=='extrude';
+  $('#customCols').hidden=S.mode!=='custom';$('#heatBox').hidden=S.cflow!=='heat'&&!HF();for(const id of ['bLoop','bOnce','morphNote'])$('#'+id).hidden=HF();$('#d3Body').hidden=!S.d3;$('#extBox').hidden=S.d3shape!=='extrude';$('#moreGrp').querySelectorAll('[data-k=d3bevR],[data-k=d3faces],[data-k=d3wall]').forEach(e=>e.closest('.sel,.rg').hidden=S.d3shape!=='extrude');
   const d3n=S.d3&&!LK();$('#coreRow').hidden=d3n;$('#haloLbl').textContent=d3n?'Glow spread':'Halo spread';$('#densNote').textContent=d3n?'Gradient and light only change colour. Dot size and spacing come from Grid, Dot density and Dot size. The glow outside the shape fades out.':'Gradient only changes colour inside the shape. Dot size and spacing come from Grid, Dot density and Dot size. The halo outside fades out.';
   if($('#gBar'))rampUI();
   $('#b3d').setAttribute('aria-pressed',!!S.d3);$('#b3d').textContent='3D: '+(S.d3?'on':'off');stage.classList.toggle('d3',!!S.d3);
@@ -1346,25 +1333,25 @@ function lnUI(){for(const b of $$('[data-ln]'))b.setAttribute('aria-pressed',(b.
 $$('[data-ln]').forEach(b=>b.onclick=()=>{const want=b.dataset.ln==='1';if(LK()&&!want){toast('Linked always uses line icons. Pick another style for filled icons.');return}
   S.ln=want;save();lnUI();if(want){$('#poolNote').textContent='Loading line icons…';loadLine().then(()=>{if(LN())restyle()})}else restyle()});
 $('#bTcol').onclick=()=>{S.tcol=!S.tcol;setSrcView(S.srcv)};
-/* each template is data: text fields (with {icon}, {Icon}, {ICON} for the live icon's name) and colours; your edits are kept in S.tplc */
+/* each template is data: fixed text fields (copy from the Tatva review kit) and colours; your edits are kept in S.tplc */
 const TPL_DEF={
-  es:{n:'10',name:'Dot empty state',sub:'Light and dark',f:{hdr:'Agents',title:'No {icon} yet',body:'Build a voice or chat agent from a template, or start from scratch.',b1:'Create agent',b2:'Browse templates'},
+  es:{n:'10',name:'Dot empty state',sub:'Light and dark',f:{hdr:'Agents',title:'No agents yet',body:'Build a voice or chat agent from a template, or start from scratch.',b1:'Create agent',b2:'Browse templates'},
     k:{lbg:'#ffffff',link:'#1c1c1c',ldot:'#8a8a86',lacc:'#b1401d',dbg:'#141414',dink:'#ececec',ddot:'#a3a3a0',dacc:'#e8896a'}},
-  so:{n:'07',name:'Social post',sub:'1:1',f:{label:'Sarvam · Launch',tag:'{ICON}',title:'{Icon}',accent:'now in 22 languages',wm:'sarvam'},k:{bg:'#12271d',ink:'#ffffff',accent:'#9ad9a8',dot:'#9ad9a8',dot2:'#e8896a'}},
-  yt:{n:'08',name:'YouTube thumbnail',sub:'16:9',f:{label:'How-to · {ICON}',ep:'EP 01',title:'Build with {icon}',accent:'in Indus',wm:'sarvam',dur:'2:41'},k:{bg:'#13234a',ink:'#ffffff',accent:'#8fb3ff',dot:'#8fb3ff',dot2:'#dfe8ff'}},
-  em:{n:'05',name:'Email',sub:'Launch note',f:{wm:'sarvam',title:'Meet {icon}.',body:'A new way to build with Sarvam, made in India for 22 Indian languages. Same open weights, ready in the platform today.',b1:'Read the release notes',b2:'Open the platform',foot:"You're getting this because you have a Sarvam account."},
+  so:{n:'07',name:'Social post',sub:'1:1',f:{label:'Sarvam · Share',tag:'New in Indus',title:'Share files',accent:'in one link',wm:'sarvam'},k:{bg:'#12271d',ink:'#ffffff',accent:'#9ad9a8',dot:'#9ad9a8',dot2:'#e8896a'}},
+  yt:{n:'08',name:'YouTube thumbnail',sub:'16:9',f:{label:'How-to · Share',ep:'Members of your organisation',title:'Share a file',accent:'in Indus',wm:'sarvam',dur:'2:41'},k:{bg:'#13234a',ink:'#ffffff',accent:'#8fb3ff',dot:'#8fb3ff',dot2:'#dfe8ff'}},
+  em:{n:'05',name:'Email',sub:'Launch note',f:{wm:'sarvam',title:'Meet Sarvam.',body:'A new way to build with Sarvam, made in India for 22 Indian languages. Same open weights, ready in the platform today.',b1:'Read the release notes',b2:'Open the platform',foot:"You're getting this because you have a Sarvam account."},
     k:{bg:'#fbfaf6',ink:'#1c1c1c',muted:'#55554f',btn:'#b1401d',btnink:'#ffffff',hero:'#efece4',dot:'#b1401d',dot2:'#e8896a'}}};
 const KL={lbg:'Light background',link:'Light text',ldot:'Light dots',lacc:'Light button',dbg:'Dark background',dink:'Dark text',ddot:'Dark dots',dacc:'Dark button',bg:'Background',ink:'Text',accent:'Accent text',dot:'Dots',dot2:'Dot highlight',muted:'Body text',btn:'Button',btnink:'Button text',hero:'Image panel'};
 const TORD=['es','so','yt'];
 if(!S.tplc||typeof S.tplc!=='object')S.tplc={};
+if(S.tpv!==2){for(const id in S.tplc)if(S.tplc[id])delete S.tplc[id].f;S.tpv=2}/* text is static now: start once from the original copy, keeping colours, sizes and layout */
 const tcfg=id=>{const d=TPL_DEF[id],o=S.tplc[id]||{};return {f:{...d.f,...(o.f||{})},k:{...d.k,...(o.k||{})},hide:{...(o.hide||{})},sc:{art:1,hl:1,...(o.sc||{})},pos:{x:0,y:0,...(o.pos||{})}}};
 const TEL={es:['hdr','art','title','body','b1','b2'],so:['label','tag','art','title','accent','wm'],yt:['label','ep','art','title','accent','wm','dur'],em:['wm','title','body','b1','b2','art','foot']};
 const ELN={hdr:'Header',art:'Icon',title:'Headline',body:'Body text',b1:'Main button',b2:'Second button',label:'Top label',tag:'Top right tag',accent:'Accent line',wm:'Wordmark',ep:'Episode',dur:'Duration badge',foot:'Footer'};
 const tset=(id,part,key,v)=>{const o=S.tplc[id]||(S.tplc[id]={});(o[part]||(o[part]={}))[key]=v;save()};
 const iconName=()=>{const i=B>=0?B:A;return i>=0&&ICONS[i]?nm(i):'icon'},tName=iconName;
-const titleC=n=>n.replace(/\b\w/g,c=>c.toUpperCase());
-const tfill=t=>{const n=iconName();return String(t).split('{icon}').join(n).split('{Icon}').join(titleC(n)).split('{ICON}').join(n.toUpperCase())};
-const tunfill=t=>{const n=iconName();if(n.length<3)return String(t);const re=x=>new RegExp('\\b'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','g');return String(t).replace(re(n.toUpperCase()),'{ICON}').replace(re(titleC(n)),'{Icon}').replace(re(n),'{icon}')};
+const tfill=t=>String(t);/* template copy stays as written; it no longer changes with the icon */
+const tunfill=t=>String(t);
 const onInk=c=>lum(c)>.55?'#1c1c1c':'#ffffff';
 const tvars=c=>Object.entries(c.k).map(([k,v])=>`--t-${k}:${v}`).join(';')+`;--t-artsc:${c.sc.art};--t-hlsc:${c.sc.hl};--t-ax:${c.pos.x};--t-ay:${c.pos.y}`+(c.k.lacc?`;--t-lacc-ink:${onInk(c.k.lacc)};--t-dacc-ink:${onInk(c.k.dacc)}`:'');
 const fe=(k,c,tag='span',cls='')=>`<${tag} class="ed ${cls}" data-f="${k}" spellcheck="false">${esc(tfill(c.f[k]))}</${tag}>`;
@@ -1378,7 +1365,7 @@ function tplFig(id){const d=TPL_DEF[id],c=tcfg(id);
     <div class="ted" hidden><div class="tsh">Colours</div>${Object.keys(d.k).map(k=>`<label class="tcl"><input type="color" data-tk="${k}" value="${toHex(c.k[k])}"><span>${KL[k]}</span></label>`).join('')}
       <div class="tsh">Elements <small>Untick to remove, or hover an element and press ×</small></div>${TEL[id].map(k=>`<label class="tly"><input type="checkbox" data-th="${k}"${c.hide[k]?'':' checked'}> ${ELN[k]}</label>`).join('')}
       <div class="tsh">Size</div><label class="tsz"><span>Icon</span><input type="range" data-ts="art" min=".1" max="5" step=".05" value="${c.sc.art}"><output>${Math.round(c.sc.art*100)}%</output></label><label class="tsz"><span>Headline</span><input type="range" data-ts="hl" min=".5" max="1.5" step=".05" value="${c.sc.hl}"><output>${Math.round(c.sc.hl*100)}%</output></label>
-      <p class="note">Drag the icon to move it anywhere. Drag its corner square to scale it, or pinch on a trackpad. <button class="lnk" data-tcenter>Put the icon back</button></p><p class="note">Click any text on the template to change it. Use {icon} for the icon's name. <button class="lnk" data-treset>Reset this template</button></p></div></figure>`}
+      <p class="note">Drag the icon to move it anywhere. Drag its corner square to scale it, or pinch on a trackpad. <button class="lnk" data-tcenter>Put the icon back</button></p><p class="note">Click any text on the template to change it. <button class="lnk" data-treset>Reset this template</button></p></div></figure>`}
 function tplHide(fig){const c=tcfg(fig.dataset.t);for(const e of fig.querySelectorAll('.tcard [data-el], .tcard .ed'))e.classList.toggle('gone',!!c.hide[e.dataset.el||e.dataset.f])}
 function buildTpl(){$('#tpl').innerHTML=TORD.map(tplFig).join('');$$('#tpl .tf').forEach(tplHide);TPLS=$$('#tpl canvas.tc');tplSel(tSel);tplNeed=true}
 function tplSel(id){tSel=id;tdel.hidden=true;requestAnimationFrame(tscPlace);for(const f of $$('#tpl .tf')){const on=f.dataset.t===id;f.classList.toggle('on',on);f.querySelector('.ted').hidden=!on;
@@ -1608,7 +1595,7 @@ fetch('central-icons.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(cr=>{
   const C=Array.isArray(cr)?cr.filter(r=>Array.isArray(r[3])&&r[3].length):[];
   if(C.length){CENTRAL=true;return C.map(([name,cat,tags,ds,eo])=>({name,cat:cat||'other',tags:tags||name,ds,eo:Array.isArray(eo)?eo:null}))}
   return fetch('icons.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(rows=>rows.map(([name,cat,tags,ds])=>({name,cat,tags,ds})))}).then(list=>{
-  ICONS=list;if(CENTRAL)$('#credit').textContent='Icons from Central Icons (iconists.co/central), downloaded with your licence and kept on this computer.';
+  ICONS=list;if(CENTRAL){document.body.classList.add('central');if(S.dot==='linked')S.dot='circle';S.ln=false}if(CENTRAL)$('#credit').textContent='Icons from Central Icons (iconists.co/central), downloaded with your licence and kept on this computer.';
   return restoreUploads().then(()=>{buildSets();return LN()?loadLine():null}).then(()=>{syncUI();filterPool();newLayout();setLoop(true);
   morphTo(layout[Math.random()*layout.length|0]);
   requestAnimationFrame(frame)});
