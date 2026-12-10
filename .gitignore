@@ -5,3 +5,5 @@ central-icons.json
 tools/node_modules/
 tools/package-lock.json
 node_modules/
+tatva/
+review.html
