@@ -172,7 +172,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
       <label class="rg"><span>Taper</span><output data-o="d3tap"></output><input type="range" data-k="d3tap" min="-.8" max=".8" step=".02"></label>
       <div class="sel"><span>Motion</span><select data-k="d3mo"><option value="spin">Spin</option><option value="sway">Sway</option><option value="still">Still, drag to turn</option></select></div>
       <div class="subh" style="margin-top:10px">View angle</div>
-      <div class="views" id="views"><button data-view="front">Front</button><button data-view="back">Back</button><button data-view="left">Left</button><button data-view="right">Right</button><button data-view="top">Top</button><button data-view="bottom">Bottom</button><button data-view="iso">Iso</button><button data-view="three">¾</button></div>
+      <div class="views" id="views"><button data-view="home">Default</button><button data-view="front">Front</button><button data-view="back">Back</button><button data-view="left">Left</button><button data-view="right">Right</button><button data-view="top">Top</button><button data-view="bottom">Bottom</button><button data-view="iso">Iso</button><button data-view="three">¾</button></div>
       <p class="note">Or click an axis on the compass on the stage, or drag the stage to turn it.</p>
       <div class="sel"><span>3D colours follow</span><select data-k="cflow"><option value="light">The light</option><option value="heat">Heatmap (set under Animation)</option></select></div>
       <div class="subh" style="margin-top:10px">Light</div>
@@ -217,7 +217,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
     <div class="sel"><span>Bevel shape</span><select data-k="d3bevR"><option value="round">Rounded</option><option value="chamfer">Chamfer</option></select></div>
     <div class="sel"><span>Faces</span><select data-k="d3faces"><option value="both">Front, back and sides</option><option value="front">Front and sides</option><option value="sides">Sides only</option></select></div>
     <label class="rg"><span>Side wall</span><output data-o="d3wall"></output><input type="range" data-k="d3wall" min="1" max="6" step="1"></label>
-    <label class="rg"><span>Speed</span><output data-o="d3spd"></output><input type="range" data-k="d3spd" min=".03" max=".6" step=".01"></label>
+    <label class="rg" hidden><span>Speed</span><output data-o="d3spd"></output><input type="range" data-k="d3spd" min=".03" max=".6" step=".01"></label><p class="note">The icon turns once each time it re-forms, then rests on the pose set below. Pause always lets it finish and come back to that pose.</p>
     <label class="rg"><span>X · tilt</span><output data-o="d3tilt"></output><input type="range" data-k="d3tilt" min="-90" max="90" step="1"></label>
     <label class="rg"><span>Y · turn</span><output data-o="d3yaw"></output><input type="range" data-k="d3yaw" min="-180" max="180" step="1"></label>
     <label class="rg"><span>Z · roll</span><output data-o="d3roll"></output><input type="range" data-k="d3roll" min="-180" max="180" step="1"></label>
@@ -518,7 +518,7 @@ body.central [data-dot=linked],body.central #lnSeg{display:none!important}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const EMB=new URLSearchParams(location.search).has('embed'),LS=EMB?'iconmorph.embed':'iconmorph.v3';/* embedded in the review page: its own settings, never the tool's */
 const DEF={set:'all',q:'',hold:1.2,dur:1.6,stag:.35,disp:.25,res:120,dkeep:1,lAz:315,lEl:45,dot:'circle',size:.8,path:'scan',snap:true,next:'random',n:5,mode:'paper',nums:false,ln:false,srcv:'icons',tcol:true,pat:false,lres:7,neck:.3,ibg:'#f2f2f2',ifg:'#2d2d2d',
-  dens:'size',dramp:'auto',cflow:'light',hband:1,hspd:.35,hlit:.1,hdrift:.6,hpulse:.3,anim:'morph',hsrc:'light',hliq:.6,dspread:.05,ddepth:.05,uread:'auto',pfapm:'line',pfap:.2,pfzoom:110,pfexp:1.4,pfcut:.28,pfspec:1,pfbal:.75,pfband:1.8,pfgrid:72,pfcol:'plate',pfinset:true,d3:false,d3shape:'inflate',d3depth:.25,d3bev:0,d3bevR:'round',d3tap:0,d3faces:'both',d3wall:1,d3mo:'spin',d3spd:.15,d3tilt:12,d3yaw:0,d3roll:0,refine:false,lb:false,lbA:{x:.5,y:.06},lbB:{x:.5,y:.94},lbS:100,lbE:0,d3col:true,d3light:.65,rampC:null,mix:false,mixSet:['circle','square'],mixMap:'auto',mixCol:true,mixCfg:{},pstyle:'bandhani',pal:'leheriya',pbg:'#17631b',pfg:'#ffffff',pac:'#f2ec3c',pic:'#ff8a3d',picons:'current',punit:2,pfill:'outline',picol:'own',picon:.56,pcell:300,psp:.025,psize:.74,players:3,pin:.46,pgap:.1,pchain:true,prose:true,prings:5,pwave:.8};
+  dens:'size',dramp:'auto',cflow:'light',hband:1,hspd:.35,hlit:.1,hdrift:.6,hpulse:.3,anim:'morph',hsrc:'light',hliq:.6,dspread:.05,ddepth:.05,uread:'auto',pfapm:'line',pfap:.2,pfzoom:110,pfexp:1.4,pfcut:.28,pfspec:1,pfbal:.75,pfband:1.8,pfgrid:72,pfcol:'plate',pfinset:true,d3:false,d3shape:'inflate',d3depth:.25,d3bev:0,d3bevR:'round',d3tap:0,d3faces:'both',d3wall:1,d3mo:'spin',d3spd:.15,d3tilt:-15,d3yaw:-160,d3roll:-10,refine:false,lb:false,lbA:{x:.5,y:.06},lbB:{x:.5,y:.94},lbS:100,lbE:0,d3col:true,d3light:.65,rampC:null,mix:false,mixSet:['circle','square'],mixMap:'auto',mixCol:true,mixCfg:{},pstyle:'bandhani',pal:'leheriya',pbg:'#17631b',pfg:'#ffffff',pac:'#f2ec3c',pic:'#ff8a3d',picons:'current',punit:2,pfill:'outline',picol:'own',picon:.56,pcell:300,psp:.025,psize:.74,players:3,pin:.46,pgap:.1,pchain:true,prose:true,prings:5,pwave:.8};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 S.pat=false;if(S.dramp==='palette')S.dramp='auto';
@@ -528,6 +528,7 @@ S.rampC=null;if(S.dramp==='custom')S.dramp='auto';
 for(const k in S.rampDraft){const u=S.rampUser.find(x=>x.id===k);if(u)u.stops=S.rampDraft[k];else S.rampSaved[k]=S.rampDraft[k]}S.rampDraft={};
 if(S.ucol!=='orig'&&S.ucol!=='mono')S.ucol=S.d3col===false?'mono':'orig';S.d3col=S.ucol==='orig';
 if(S.gv!==2){S.res=DEF.res;S.size=DEF.size;S.dkeep=1;S.gv=2}
+if(S.pv!==1){S.d3tilt=DEF.d3tilt;S.d3yaw=DEF.d3yaw;S.d3roll=DEF.d3roll;S.pv=1}/* the home pose: three-quarter from below, the angle every icon rests at */
 if(S.hv!==2){S.hdrift=DEF.hdrift;S.hliq=DEF.hliq;S.hsrc=DEF.hsrc;S.hlit=DEF.hlit;S.hv=2}/* heatmap rebuilt around a sweeping light: start its settings fresh once */
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(typeof window.IMchange==='function')try{window.IMchange()}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -877,8 +878,11 @@ function readCols(){
 /* camera: spin about the vertical axis, tilt about the horizontal, perspective from distance CAM */
 let spinPh=0,dragOff=0,dragging=null;const CAM=2.6;
 /* view: turn about Y (spin + drag + Y angle), tilt about X, roll about Z */
-const DEG=Math.PI/180,VIEWS={front:[0,0],back:[0,180],left:[0,90],right:[0,-90],top:[-90,0],bottom:[90,0],iso:[-35,-45],three:[-15,-30]};
-function view3(){const mo=MO(),a=(mo==='spin'?spinPh:mo==='sway'?Math.sin(spinPh)*.7:0)+dragOff+S.d3yaw*DEG,t=S.d3tilt*DEG,r=S.d3roll*DEG;return {ca:Math.cos(a),sa:Math.sin(a),ct:Math.cos(t),st:Math.sin(t),cr:Math.cos(r),sr:Math.sin(r)}}
+const DEG=Math.PI/180,VIEWS={home:[-15,-160,-10],front:[0,0],back:[0,180],left:[0,90],right:[0,-90],top:[-90,0],bottom:[90,0],iso:[-35,-45],three:[-15,-30]};
+/* motion follows the morph: one full turn (or one sway) while the dots travel, landing back on the set pose as the icon forms; holds and pauses always rest on that pose */
+const easeIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;let homeOnly=false;
+function turnNow(){if(homeOnly||phase!=='transit')return 0;return easeIO(Math.max(0,Math.min(1,(clk-t0)/(S.dur*1000))))}
+function view3(){const mo=MO(),e=turnNow(),a=(mo==='spin'?e*2*Math.PI:mo==='sway'?Math.sin(e*2*Math.PI)*.7:0)+(homeOnly?0:dragOff)+S.d3yaw*DEG,t=S.d3tilt*DEG,r=S.d3roll*DEG;return {ca:Math.cos(a),sa:Math.sin(a),ct:Math.cos(t),st:Math.sin(t),cr:Math.cos(r),sr:Math.sin(r)}}
 function rot3(x,y,z,v,o){const x1=x*v.ca+z*v.sa,z1=-x*v.sa+z*v.ca,y1=y*v.ct-z1*v.st;o[2]=y*v.st+z1*v.ct;o[0]=x1*v.cr-y1*v.sr;o[1]=x1*v.sr+y1*v.cr}
 const RT=[0,0,0];
 function proj(x,y,z,v,o){rot3(x-.5,y-.5,z,v,RT);const k=CAM/(CAM-RT[2]);o[0]=.5+RT[0]*k;o[1]=.5+RT[1]*k;o[2]=RT[2];o[3]=k}
@@ -1304,7 +1308,7 @@ function syncUI(){
   $('#b3d').setAttribute('aria-pressed',!!S.d3);$('#b3d').textContent='3D: '+(S.d3?'on':'off');stage.classList.toggle('d3',!!S.d3);
   grid.classList.toggle('nums',S.nums);$('#bNums').textContent=S.nums?'Hide numbers':'Show numbers';
   $('#lbBody').hidden=!S.lb;$('#ureadRow').hidden=$('#ucolRow').hidden=!ICONS.some(c=>c.up&&!c.gone);
-  const vw=S.d3mo==='still'&&!S.d3roll?Object.keys(VIEWS).find(k=>VIEWS[k][0]===S.d3tilt&&VIEWS[k][1]===S.d3yaw):null;
+  const vw=Object.keys(VIEWS).find(k=>VIEWS[k][0]===S.d3tilt&&VIEWS[k][1]===S.d3yaw&&(VIEWS[k][2]||0)===(S.d3roll||0))||null;
   for(const b of $$('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===vw);
 }
 for(const el of $$('[data-k]'))el.addEventListener('input',()=>{
@@ -1538,10 +1542,12 @@ $('#bRec').onclick=()=>{
 let lastNow=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(100,now-(lastNow||now));lastNow=now;const real=now;
-  if(!paused)clk+=dt;now=clk;
-  if(D3()&&!paused){if(MO()!=='still'&&!dragging)spinPh+=dt/1000*2*Math.PI*S.d3spd;dirty=true}
-  if(!paused){if(phase==='transit'){if(now-t0>=S.dur*1000)arrive(now);dirty=true}
-  else if(loop&&!HF()&&phase==='hold'&&now>=holdUntil)morphTo(S.anim==='form'&&A>=0?A:pickNext());}
+  if(settling&&phase!=='transit')settling=false;
+  const run=!paused||settling;/* a pause mid-move lets the icon finish forming and turn back to its pose, then stops */
+  if(run)clk+=dt;now=clk;
+  if(D3()&&run)dirty=true;
+  if(run&&phase==='transit'){if(now-t0>=S.dur*1000){arrive(now);settling=false}dirty=true}
+  else if(!paused&&loop&&!HF()&&phase==='hold'&&now>=holdUntil)morphTo(S.anim==='form'&&A>=0?A:pickNext());
   if(dirty||rec){render(ctx,cv.width,cv.height,prog(now));overlays();dirty=false;tplNeed=true}
   if(tplNeed&&S.srcv==='tpl'&&real-tplLast>45){tplLast=real;tplNeed=false;drawTpl(prog(now))}
   if(real-hudT>90){hudT=real;hud(now);if(rec)$('#bRec').textContent='Stop recording · '+((real-recStart)/1000).toFixed(1)+' s'}
@@ -1573,14 +1579,15 @@ function imReady(){setLoop(true);window.IM={ready:true,
   get:()=>{const s={};for(const k in S)if(!IMKEEP.includes(k))s[k]=S[k];const i=B>=0?B:A;return {icon:i>=0?ICONS[i].name:'',s:JSON.parse(JSON.stringify(s))}},
   set:(st,still)=>imSet(st,still),add:imAdd,has:name=>icIdx(name)>=0,find:q=>ICONS.filter(c=>c.name.includes(q)).map(c=>c.name),svg:name=>{const k=icIdx(name);return k<0?'':svgOf(k)},
   render:(g,W,H)=>render(g,W,H,prog(clk),true),
-  snapshot:(st,W,H)=>{imSet(st,true);const c=document.createElement('canvas');c.width=W;c.height=H;render(c.getContext('2d'),W,H,1,true);return c},
+  snapshot:(st,W,H)=>{imSet(st,true);const c=document.createElement('canvas');c.width=W;c.height=H;homeOnly=true;render(c.getContext('2d'),W,H,1,true);homeOnly=false;return c},/* stills always rest on the set pose */
   pause:v=>setPause(!!v),paused:()=>paused};
   try{parent.postMessage({im:'ready'},location.origin)}catch(e){}}
-function setPause(v){paused=v;const b=$('#bPause');b.innerHTML=v?PLAYI:PAUSEI;b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'Play':'Pause');dirty=true;hud(clk)}
+let settling=false;
+function setPause(v){paused=v;settling=!!v&&phase==='transit';const b=$('#bPause');b.innerHTML=v?PLAYI:PAUSEI;b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'Play':'Pause');dirty=true;hud(clk)}
 $('#bPause').onclick=()=>setPause(!paused);
 
 /* ---------- 3D view presets and compass ---------- */
-function setView(t,y){S.d3tilt=t;S.d3yaw=y;S.d3roll=0;S.d3mo='still';spinPh=0;dragOff=0;save();syncUI();dirty=true}
+function setView(t,y,r=0){S.d3tilt=t;S.d3yaw=y;S.d3roll=r;spinPh=0;dragOff=0;save();syncUI();dirty=true}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(...VIEWS[b.dataset.view])});
 const giz=$('#giz'),AX=[['x',[1,0,0],'#e5484d'],['y',[0,-1,0],'#30a46c'],['z',[0,0,1],'#3e63dd']],GV={'+x':[0,-90],'-x':[0,90],'+y':[-90,0],'-y':[90,0],'+z':[0,0],'-z':[0,180]};
 giz.innerHTML='<circle class="bgc" r="46"/>'+AX.map(([k,,c])=>`<line class="ax" id="gl${k}" stroke="${c}"/>`).join('')+'<circle class="hub" r="2"/><g id="gEnds">'+AX.map(([k,,c])=>`<g class="end" data-v="+${k}" role="button" aria-label="View from +${k.toUpperCase()}"><circle r="8.5" fill="${c}"/><text fill="#fff">${k.toUpperCase()}</text></g><g class="end" data-v="-${k}" role="button" aria-label="View from −${k.toUpperCase()}"><circle r="5.5" fill="${c}" fill-opacity=".35"/></g>`).join('')+'</g>';
