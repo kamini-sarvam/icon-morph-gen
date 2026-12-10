@@ -92,7 +92,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 4px}
     <div class="sel" id="ucolRow" hidden><span>Upload colours</span><select data-k="ucol"><option value="orig">Image's own colours</option><option value="mono">Black and white (use my colours)</option></select></div>
   </div>
   <div class="grp">
-    <div class="sel"><span>Animation</span><select data-k="anim"><option value="morph">Morph between icons</option><option value="heat">Heatmap flow (icon holds still)</option></select></div>
+    <div class="sel"><span>Animation</span><select data-k="anim"><option value="morph">Morph between icons</option><option value="heat">Heatmap flow (icon holds still)</option><option value="form">Form again (same icon dissolves and re-forms)</option></select></div>
     <div id="heatBox">
       <div class="sel"><span>Heat source</span><select data-k="hsrc"><option value="light">Light sweeping the 3D form</option><option value="edge">Edges and cutouts</option><option value="core">Shape core</option></select></div>
       <label class="rg"><span>Liquid</span><output data-o="hliq"></output><input type="range" data-k="hliq" min="0" max="1" step=".05"></label>
@@ -516,7 +516,7 @@ body.central [data-dot=linked],body.central #lnSeg{display:none!important}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const LS='iconmorph.v3';
+const EMB=new URLSearchParams(location.search).has('embed'),LS=EMB?'iconmorph.embed':'iconmorph.v3';/* embedded in the review page: its own settings, never the tool's */
 const DEF={set:'all',q:'',hold:1.2,dur:1.6,stag:.35,disp:.25,res:120,dkeep:1,lAz:315,lEl:45,dot:'circle',size:.8,path:'scan',snap:true,next:'random',n:5,mode:'paper',nums:false,ln:false,srcv:'icons',tcol:true,pat:false,lres:7,neck:.3,ibg:'#f2f2f2',ifg:'#2d2d2d',
   dens:'size',dramp:'auto',cflow:'light',hband:1,hspd:.35,hlit:.1,hdrift:.6,hpulse:.3,anim:'morph',hsrc:'light',hliq:.6,dspread:.05,ddepth:.05,uread:'auto',pfapm:'line',pfap:.2,pfzoom:110,pfexp:1.4,pfcut:.28,pfspec:1,pfbal:.75,pfband:1.8,pfgrid:72,pfcol:'plate',pfinset:true,d3:false,d3shape:'inflate',d3depth:.25,d3bev:0,d3bevR:'round',d3tap:0,d3faces:'both',d3wall:1,d3mo:'spin',d3spd:.15,d3tilt:12,d3yaw:0,d3roll:0,refine:false,lb:false,lbA:{x:.5,y:.06},lbB:{x:.5,y:.94},lbS:100,lbE:0,d3col:true,d3light:.65,rampC:null,mix:false,mixSet:['circle','square'],mixMap:'auto',mixCol:true,mixCfg:{},pstyle:'bandhani',pal:'leheriya',pbg:'#17631b',pfg:'#ffffff',pac:'#f2ec3c',pic:'#ff8a3d',picons:'current',punit:2,pfill:'outline',picol:'own',picon:.56,pcell:300,psp:.025,psize:.74,players:3,pin:.46,pgap:.1,pchain:true,prose:true,prings:5,pwave:.8};
 const S={...DEF};
@@ -529,7 +529,7 @@ for(const k in S.rampDraft){const u=S.rampUser.find(x=>x.id===k);if(u)u.stops=S.
 if(S.ucol!=='orig'&&S.ucol!=='mono')S.ucol=S.d3col===false?'mono':'orig';S.d3col=S.ucol==='orig';
 if(S.gv!==2){S.res=DEF.res;S.size=DEF.size;S.dkeep=1;S.gv=2}
 if(S.hv!==2){S.hdrift=DEF.hdrift;S.hliq=DEF.hliq;S.hsrc=DEF.hsrc;S.hlit=DEF.hlit;S.hv=2}/* heatmap rebuilt around a sweeping light: start its settings fresh once */
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(typeof window.IMchange==='function')try{window.IMchange()}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=i=>i<0?'—':String(i+1).padStart(2,'0');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -672,7 +672,7 @@ let n=0,FX=new Float32Array(0),FY=FX,TX=FX,TY=FX,OX=FX,OY=FX,DL=FX,FW=FX,TW=FX,F
 const cache=new Map();
 
 /* ---------- icons ---------- */
-const svgOf=i=>ICONS[i].up?`<span class="upi" style="--m:url(${ICONS[i].thumb})" aria-hidden="true"></span>`:`<svg viewBox="0 0 256 256" aria-hidden="true">${(LN()&&ICONS[i].dsL?ICONS[i].dsL:ICONS[i].ds).map((d,k)=>`<path d="${esc(d)}"${!LN()&&ICONS[i].eo&&ICONS[i].eo[k]?' fill-rule="evenodd"':''}/>`).join('')}</svg>`;
+const svgOf=i=>ICONS[i].svg?`<svg viewBox="0 0 256 256" aria-hidden="true">${ICONS[i].svg}</svg>`:ICONS[i].up?`<span class="upi" style="--m:url(${ICONS[i].thumb})" aria-hidden="true"></span>`:`<svg viewBox="0 0 256 256" aria-hidden="true">${(LN()&&ICONS[i].dsL?ICONS[i].dsL:ICONS[i].ds).map((d,k)=>`<path d="${esc(d)}"${!LN()&&ICONS[i].eo&&ICONS[i].eo[k]?' fill-rule="evenodd"':''}/>`).join('')}</svg>`;
 let CENTRAL=false;
 const pathsOf=(i,line)=>line&&ICONS[i].dsL?(ICONS[i].pL||(ICONS[i].pL=(ICONS[i].dsL||[]).map(d=>new Path2D(d)))):(ICONS[i].p||(ICONS[i].p=ICONS[i].ds.map((d,k)=>{const p=new Path2D(d);if(ICONS[i].eo&&ICONS[i].eo[k])p.eo=1;return p})));
 let linePromise=null;
@@ -683,7 +683,7 @@ const SS=4,FIT=.84;
 function coverOf(i,R,fit=FIT,line=LN(),shp=false){
   const W=R*SS;oc.width=oc.height=W;ox.clearRect(0,0,W,W);const ic=ICONS[i];
   if(ic.up){const s2=W*fit;ox.drawImage(shp&&ic.shape?ic.shape:ic.ink,(W-s2)/2,(W-s2)/2,s2,s2)}
-  else{const sc=W/256*fit,off=W*(1-fit)/2;ox.setTransform(sc,0,0,sc,off,off);ox.fillStyle='#000';for(const p of pathsOf(i,line))ox.fill(p,p.eo?'evenodd':'nonzero');ox.setTransform(1,0,0,1,0,0)}
+  else{const sc=W/256*fit,off=W*(1-fit)/2;ox.setTransform(sc,0,0,sc,off,off);ox.fillStyle='#000';for(const p of pathsOf(i,line)){if(p.cut)ox.globalCompositeOperation='destination-out';ox.fill(p,p.eo?'evenodd':'nonzero');ox.globalCompositeOperation='source-over'}ox.setTransform(1,0,0,1,0,0)}
   const d=ox.getImageData(0,0,W,W).data,c=new Float32Array(R*R),n=SS*SS*255;
   for(let cy=0;cy<R;cy++)for(let cx=0;cx<R;cx++){let a=0;for(let y=0;y<SS;y++){let o=((cy*SS+y)*W+cx*SS)*4+3;for(let x=0;x<SS;x++,o+=4)a+=d[o]}c[cy*R+cx]=a/n}
   return c;
@@ -836,10 +836,11 @@ function morphTo(j){
   if(!m){for(let k=0;k<M;k++){const a=Math.random()*6.283,r=.5*Math.sqrt(Math.random());cx.push(.5+Math.cos(a)*r);cy.push(.5+Math.sin(a)*r);cw.push(.3);cz.push(0);cc.push(-1);cn.push([0,0,1]);ch.push(0)}m=M}
   const N=Math.max(m,M),src=new Array(N),dst=new Array(N);
   for(let k=0;k<N;k++){const s=k<m?k:(Math.random()*m|0),d=k<M?k:(Math.random()*M|0);src[k]=[cx[s],cy[s],cw[s],s,cz[s],cc[s],cn[s],ch[s]];dst[k]=[P[3*d],P[3*d+1],k>=M?1:0,P[3*d+2],d,r3?r3.Z[d]:0,r3?r3.C[d]:C2?C2[d]:-1,r3?[r3.N[3*d],r3.N[3*d+1],r3.N[3*d+2]]:[0,0,1],r3&&r3.HT?r3.HT[d]:0]}
-  const key=S.path==='radial'?p=>Math.atan2(p[1]-.5,p[0]-.5)+Math.hypot(p[0]-.5,p[1]-.5)*1e-3:S.path==='scan'?p=>Math.floor(p[1]*R)*2+p[0]:null;
+  const FORM=S.anim==='form'&&j===A;/* form again: the same icon dissolves and re-forms, each dot crossing to a new spot */
+  const key=FORM?null:S.path==='radial'?p=>Math.atan2(p[1]-.5,p[0]-.5)+Math.hypot(p[0]-.5,p[1]-.5)*1e-3:S.path==='scan'?p=>Math.floor(p[1]*R)*2+p[0]:null;
   if(key){for(const p of src)p.k=key(p);for(const p of dst)p.k=key(p);src.sort((a,b)=>a.k-b.k);dst.sort((a,b)=>a.k-b.k)}else{shuffle(src);shuffle(dst)}
   FX=new Float32Array(N);FY=new Float32Array(N);TX=new Float32Array(N);TY=new Float32Array(N);OX=new Float32Array(N);OY=new Float32Array(N);DL=new Float32Array(N);FW=new Float32Array(N);TW=new Float32Array(N);FZ=new Float32Array(N);TZ=new Float32Array(N);FNX=new Float32Array(N);FNY=new Float32Array(N);FNZ=new Float32Array(N);TNX=new Float32Array(N);TNY=new Float32Array(N);TNZ=new Float32Array(N);FHT=new Float32Array(N);THT=new Float32Array(N);FC=new Int32Array(N);TC=new Int32Array(N);DUP=new Uint8Array(N);
-  const amp=S.disp*.3;
+  const amp=FORM?.32:S.disp*.3;
   for(let k=0;k<N;k++){FX[k]=src[k][0];FY[k]=src[k][1];TX[k]=dst[k][0];TY[k]=dst[k][1];DUP[k]=dst[k][2];FW[k]=src[k][2];TW[k]=dst[k][3];FZ[k]=src[k][4];TZ[k]=dst[k][5];FC[k]=src[k][5];TC[k]=dst[k][6];FNX[k]=src[k][6][0];FNY[k]=src[k][6][1];FNZ[k]=src[k][6][2];TNX[k]=dst[k][7][0];TNY[k]=dst[k][7][1];TNZ[k]=dst[k][7][2];FHT[k]=src[k][7];THT[k]=dst[k][8];DL[k]=S.stag*(key?k/N:Math.random());
     const a=Math.random()*6.283,r=amp*(.4+Math.random()*.6);OX[k]=Math.cos(a)*r;OY[k]=Math.sin(a)*r}
   // links: old ones (in old particle indices) fade out, new ones (target point pairs) grow in
@@ -1042,7 +1043,7 @@ function pick(){
 /* ---------- layout, pool, history ---------- */
 function filterPool(){
   const q=S.q.trim().toLowerCase();
-  POOL=[];ICONS.forEach((ic,i)=>{if(!ic.gone&&(S.set==='all'||ic.cat===S.set)&&(!q||ic.name.includes(q)||ic.tags.includes(q)))POOL.push(i)});
+  POOL=[];ICONS.forEach((ic,i)=>{if(!ic.gone&&!ic.hide&&(S.set==='all'||ic.cat===S.set)&&(!q||ic.name.includes(q)||ic.tags.includes(q)))POOL.push(i)});
   $('#poolNote').textContent=`${POOL.length.toLocaleString()} of ${ICONS.length.toLocaleString()} ${LN()?'line':'filled'} icons in this set`;
 }
 function newLayout(){
@@ -1540,7 +1541,7 @@ function frame(now){
   if(!paused)clk+=dt;now=clk;
   if(D3()&&!paused){if(MO()!=='still'&&!dragging)spinPh+=dt/1000*2*Math.PI*S.d3spd;dirty=true}
   if(!paused){if(phase==='transit'){if(now-t0>=S.dur*1000)arrive(now);dirty=true}
-  else if(loop&&!HF()&&phase==='hold'&&now>=holdUntil)morphTo(pickNext());}
+  else if(loop&&!HF()&&phase==='hold'&&now>=holdUntil)morphTo(S.anim==='form'&&A>=0?A:pickNext());}
   if(dirty||rec){render(ctx,cv.width,cv.height,prog(now));overlays();dirty=false;tplNeed=true}
   if(tplNeed&&S.srcv==='tpl'&&real-tplLast>45){tplLast=real;tplNeed=false;drawTpl(prog(now))}
   if(real-hudT>90){hudT=real;hud(now);if(rec)$('#bRec').textContent='Stop recording · '+((real-recStart)/1000).toFixed(1)+' s'}
@@ -1557,6 +1558,24 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeBtn);t
 
 /* ---------- pause ---------- */
 const PAUSEI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9" stroke-width="2"/></svg>',PLAYI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8Z" fill="currentColor"/></svg>';
+/* ---------- embed API: the review page loads a design's icon and colours, draws the art into the design, and hears every change ---------- */
+const IMKEEP=['q','set','srcv','n','nums','hideDots','tplc','tpv','hv','gv','mixCfg'];
+const icIdx=name=>ICONS.findIndex(c=>c.name===name);
+function imAdd(def){/* def: {name, parts:[{icon|d, m:[a,b,c,d,e,f], cut, eo}]} in the 256 box: combine icons or draw a simple shape */
+  let k=icIdx(def.name);const P=[],sv=[],cuts=[],after=[];
+  for(const pt of def.parts){const m=pt.m||[1,0,0,1,0,0],M=new DOMMatrix(m),src=pt.icon!=null?(()=>{const j=icIdx(pt.icon);return j<0?[]:pathsOf(j,false).map((q,n)=>({q,eo:q.eo,d:ICONS[j].ds[n]}))})():[{q:new Path2D(pt.d),eo:pt.eo,d:pt.d}];
+    for(const o of src){const p=new Path2D();p.addPath(o.q,M);if(o.eo)p.eo=1;if(pt.cut)p.cut=1;P.push(p);(pt.cut?cuts:cuts.length?after:sv).push(`<path transform="matrix(${m.join(' ')})" d="${esc(o.d)}"${o.eo?' fill-rule="evenodd"':''}/>`)}}
+  const id='c'+(def.name||'x').replace(/\W/g,''),svg=cuts.length?`<defs><mask id="${id}"><rect width="256" height="256" fill="#fff"/><g fill="#000">${cuts.join('')}</g></mask></defs><g mask="url(#${id})">${sv.join('')}</g>${after.join('')}`:sv.join('');
+  const ic={name:def.name,cat:'Made for designs',tags:def.name,ds:[],p:P,svg,hide:true};if(k>=0)ICONS[k]=ic;else{ICONS.push(ic);k=ICONS.length-1}cache.clear();return k}
+function imSet(st,still){if(st&&st.s){for(const k in st.s)if(!IMKEEP.includes(k))S[k]=st.s[k]}readCols();syncUI();
+  const k=st&&st.icon?icIdx(st.icon):-1;if(k>=0){if(still){morphTo(k);arrive(clk)}else{A=-1;B=-1;n=0;morphTo(k)}}dirty=pdirty=true}
+function imReady(){setLoop(true);window.IM={ready:true,
+  get:()=>{const s={};for(const k in S)if(!IMKEEP.includes(k))s[k]=S[k];const i=B>=0?B:A;return {icon:i>=0?ICONS[i].name:'',s:JSON.parse(JSON.stringify(s))}},
+  set:(st,still)=>imSet(st,still),add:imAdd,has:name=>icIdx(name)>=0,find:q=>ICONS.filter(c=>c.name.includes(q)).map(c=>c.name),svg:name=>{const k=icIdx(name);return k<0?'':svgOf(k)},
+  render:(g,W,H)=>render(g,W,H,prog(clk),true),
+  snapshot:(st,W,H)=>{imSet(st,true);const c=document.createElement('canvas');c.width=W;c.height=H;render(c.getContext('2d'),W,H,1,true);return c},
+  pause:v=>setPause(!!v),paused:()=>paused};
+  try{parent.postMessage({im:'ready'},location.origin)}catch(e){}}
 function setPause(v){paused=v;const b=$('#bPause');b.innerHTML=v?PLAYI:PAUSEI;b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'Play':'Pause');dirty=true;hud(clk)}
 $('#bPause').onclick=()=>setPause(!paused);
 
@@ -1608,7 +1627,7 @@ fetch('central-icons.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(cr=>{
   ICONS=list;if(CENTRAL){document.body.classList.add('central');if(S.dot==='linked')S.dot='circle';S.ln=false}if(CENTRAL)$('#credit').textContent='Icons from Central Icons (iconists.co/central), downloaded with your licence and kept on this computer.';
   return restoreUploads().then(()=>{buildSets();return LN()?loadLine():null}).then(()=>{syncUI();filterPool();newLayout();setLoop(true);
   morphTo(layout[Math.random()*layout.length|0]);
-  requestAnimationFrame(frame)});
+  requestAnimationFrame(frame);if(EMB)imReady()});
 }).catch(e=>{grid.innerHTML='<p class="empty">The icon library did not load. Reload the page to try again.</p>';$('#st').textContent='Icons unavailable'});
 }
 </script>

@@ -5,7 +5,7 @@ A dot-matrix icon tool. Pick filled or line icons, or upload your own, and watch
 - Dot styles: circle, square, bandhani knot, sparkle, ring, stripes, plus, dot square, cross dot, five pixel tiles, and linked dots for line icons
 - Mix styles and map them by image brightness, highlight and shadow, or depth
 - Halftone density gradient with a Figma-style gradient editor: drag stops, set hex and position; edits save straight into the preset, with Back to original and Duplicate
-- Animation: morph between icons, or Heatmap flow, where the 3D icon holds still and only the heatmap colours flow through its dots (ramp, flow, bands, drift, dot pulse)
+- Animation: morph between icons, Form again (the same icon dissolves and re-forms while it spins), or Heatmap flow, where the 3D icon holds still and only the heatmap colours flow through its dots (ramp, flow, bands, drift, dot pulse)
 - 3D colour flow: colours follow the light, or a liquid heatmap: heat comes from a light sweeping over the 3D form, or from the edges and cutouts, warped by slow liquid swirls, and the gradient loops over it (heat source, liquid, light sweep, bands, flow) and Colorama, Candy glow, Thermal and Solar flare ramps
 - Central Icons: put your licence key in .env and run `node tools/central.mjs`; the tool then shows only Central icons, in Central's own categories. The key and the icons stay on your computer
 - 3D: inflate or extrude any icon into a spinning dot surface, with extrusion depth, bevel, taper, faces and side-wall spacing
