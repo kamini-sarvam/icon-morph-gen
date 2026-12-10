@@ -17,6 +17,7 @@ A dot-matrix icon tool. Pick filled or line icons, or upload your own, and watch
 - Filled or line icons for any dot style, switched in the source panel
 - Upload colours: keep the image's own colours, or read it in black and white so the tool's colours apply
 - Add your own dot style by pasting or uploading an SVG
+- Particles: a toggle next to 3D that draws the lit 3D icon in fine grain only. Light sets how many particles land on each spot (lit sides pack solid, shadows empty into the ground; flipped on a light ground, like a stipple), and particles spray from bright into dark and thin out (scatter, grain)
 - Simple panel: Animation, Dots, Colour, 3D and Layer blur up front; style mix, morph timing, layout size and fine 3D controls sit under More settings
 - Templates: click a template to edit its text and colours, remove elements, drag and freely scale the icon, resize the headline, and download each one as PNG
 - Templates: switch the source panel to Templates to see the live icon in Tatva templates (dot empty state, social post, YouTube thumbnail), tinted to each template or in your own colours. Template text is fixed copy from the Tatva kit and does not change with the icon
